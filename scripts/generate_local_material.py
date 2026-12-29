@@ -40,6 +40,7 @@ def main() -> None:
     trust = ROOT / "trust"
     keys.mkdir(exist_ok=True)
     certs.mkdir(exist_ok=True)
+    trust.mkdir(exist_ok=True)
 
     authority = Ed25519PrivateKey.generate()
     write_private_key(keys / "authority.pem", authority)
