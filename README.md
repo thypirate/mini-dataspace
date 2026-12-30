@@ -1,5 +1,7 @@
 # mini-dataspace
 
+[![Tests](https://github.com/thypirate/mini-dataspace/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/thypirate/mini-dataspace/actions/workflows/tests.yml)
+
 This small dataspace runs on your computer. One organisation offers data. Two others find it and agree on terms by
 machine. Access is refused when the terms don't fit.
 
