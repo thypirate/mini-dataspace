@@ -8,8 +8,8 @@ I built it to learn how dataspaces work and to show the core ideas in readable P
 [Dataspace Protocol 2025-1](https://eclipse-dataspace-protocol-base.github.io/DataspaceProtocol/2025-1-err2/).
 It is not certified or compliant.
 
-> **Work in progress.** Discovery, the catalog and contract negotiation work. Data transfer is not built yet.
-> A review found problems in how negotiation handles bad or lost messages, and fixes are under way.
+> **Work in progress.** Discovery, the catalog and contract negotiation work, including how they handle bad or lost
+> messages. Data transfer is not built yet.
 
 ## The story
 
@@ -69,7 +69,7 @@ The demo only starts the connectors for now. To see the negotiations, read
 | Sovereignty | The provider sets the terms | [catalog.py](mini_dataspace/catalog.py) | Built |
 | Trust | Every member and message is checked | [trust.py](mini_dataspace/trust.py), [security.py](mini_dataspace/security.py) | Built |
 | Discovery | A catalog lists the offers and their terms | [catalog.py](mini_dataspace/catalog.py), [app.py](mini_dataspace/app.py) | Built |
-| Contract | Terms are agreed before any data moves | [negotiation.py](mini_dataspace/negotiation.py) | Built, fixes under way |
+| Contract | Terms are agreed before any data moves | [negotiation.py](mini_dataspace/negotiation.py) | Built |
 | Usage control | Terms are checked before agreeing, and later on every read | [policy.py](mini_dataspace/policy.py) | Partly built |
 | Direct exchange | Data goes from member to member, with no central platform | | Planned |
 | Accountability | Each side logs what was agreed and refused | [db.py](mini_dataspace/db.py) | Partly built |
@@ -87,9 +87,8 @@ A production dataspace would add verified legal identities, managed keys and a t
 
 ## Next
 
-1. Finish the negotiation fixes.
-2. Add data transfer, with the terms checked on every read.
-3. Extend the demo to show access ending when the contract does.
+1. Add data transfer, with the terms checked on every read.
+2. Extend the demo to show access ending when the contract does.
 
 ## Licence
 
