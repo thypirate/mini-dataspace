@@ -111,8 +111,12 @@ def owned_process(
     role: str,
     provider_pid: str | None = None,
     consumer_pid: str | None = None,
+    *,
+    kind: str = "negotiation",
 ) -> dict[str, Any] | None:
-    process = app.state.database.get_negotiation(provider_pid, consumer_pid)
+    process = app.state.database.get_process(
+        kind, provider_pid=provider_pid, consumer_pid=consumer_pid
+    )
     if process and process["role"] == role and process["peer"] == peer:
         return process
     return None
@@ -123,16 +127,18 @@ async def bind_consumer_process(
     database: Database,
     peer: str,
     process: dict[str, Any] | None,
+    *,
+    kind: str = "negotiation",
 ) -> dict[str, Any] | None:
     if process is None or not is_pending(process["provider_pid"]):
         return process
     bound = await asyncio.to_thread(
-        database.wait_for_provider_pid, process["consumer_pid"]
+        database.wait_for_provider_pid, process["consumer_pid"], kind=kind
     )
     if bound is None:
         return None
     return owned_process(
-        app, peer, "consumer", consumer_pid=process["consumer_pid"]
+        app, peer, "consumer", consumer_pid=process["consumer_pid"], kind=kind
     )
 
 
@@ -148,9 +154,12 @@ async def send_step(
     event: str,
     detail: str,
     extra: Callable[[dict[str, Any]], dict[str, Any]],
+    kind: str = "negotiation",
+    base_path: str = "/dsp/negotiations",
+    block_expected: bool = False,
 ) -> bool:
     database = app.state.database
-    process = database.get_negotiation(provider_pid=provider_pid)
+    process = database.get_process(kind, provider_pid=provider_pid)
     if (
         not process
         or process["role"] != role
@@ -166,12 +175,18 @@ async def send_step(
         **extra(process),
     }
     receiver_pid = process["consumer_pid"] if role == "provider" else provider_pid
-    path = f"/dsp/negotiations/{receiver_pid}{suffix}"
+    path = f"{base_path}/{receiver_pid}{suffix}"
     if await post_callback(app, process["peer"], path, body):
         return database.transition(
-            provider_pid, expected, state, now_text(app), event
+            provider_pid, expected, state, now_text(app), event, kind=kind
         )
-    database.block_negotiation(provider_pid, now_text(app), detail)
+    database.block_process(
+        provider_pid,
+        now_text(app),
+        detail,
+        expected=expected if block_expected else None,
+        kind=kind,
+    )
     return False
 
 
@@ -379,14 +394,18 @@ def register_negotiation_routes(app: FastAPI) -> None:
                 400, "Invalid agreement", consumer_pid, process["provider_pid"]
             )
         provider_pid = process["provider_pid"]
-        if not database.transition(
-            provider_pid,
-            "REQUESTED",
-            "AGREED",
-            now_text(app),
-            "agreement_accepted",
-            body["agreement"],
-        ):
+        try:
+            changed = database.transition(
+                provider_pid,
+                "REQUESTED",
+                "AGREED",
+                now_text(app),
+                "agreement_accepted",
+                body["agreement"],
+            )
+        except sqlite3.IntegrityError:
+            return negotiation_error(400, "Duplicate agreement ID", consumer_pid, provider_pid)
+        if not changed:
             return negotiation_error(400, "Duplicate transition", consumer_pid, provider_pid)
         tasks.add_task(send_verification, app, provider_pid)
         return Response(status_code=200)

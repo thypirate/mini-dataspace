@@ -5,6 +5,13 @@ import time
 from pathlib import Path
 from typing import Any
 
+NEGOTIATION = "negotiation"
+TRANSFER = "transfer"
+TERMINAL_STATES = {
+    NEGOTIATION: ("FINALIZED", "TERMINATED"),
+    TRANSFER: ("COMPLETED", "TERMINATED"),
+}
+
 
 class ReplayError(RuntimeError):
     pass
@@ -32,16 +39,25 @@ class Database:
                     process_id TEXT,
                     detail TEXT
                 );
-                CREATE TABLE IF NOT EXISTS negotiations (
-                    provider_pid TEXT NOT NULL UNIQUE,
-                    consumer_pid TEXT NOT NULL UNIQUE,
+                CREATE TABLE IF NOT EXISTS processes (
+                    provider_pid TEXT NOT NULL,
+                    consumer_pid TEXT NOT NULL,
+                    kind TEXT NOT NULL,
                     role TEXT NOT NULL,
                     peer TEXT NOT NULL,
                     state TEXT NOT NULL,
-                    offer_json TEXT NOT NULL,
+                    offer_json TEXT,
                     agreement_json TEXT,
-                    blocked INTEGER NOT NULL DEFAULT 0
+                    agreement_id TEXT,
+                    token_hash TEXT,
+                    token_expires REAL,
+                    blocked INTEGER NOT NULL DEFAULT 0,
+                    UNIQUE (kind, provider_pid),
+                    UNIQUE (kind, consumer_pid)
                 );
+                CREATE UNIQUE INDEX IF NOT EXISTS processes_agreement
+                ON processes(agreement_id)
+                WHERE kind = 'negotiation' AND agreement_id IS NOT NULL;
                 """
             )
 
@@ -63,6 +79,40 @@ class Database:
         except sqlite3.IntegrityError as error:
             raise ReplayError("JWT was already used") from error
 
+    def create_process(
+        self,
+        provider_pid: str,
+        consumer_pid: str,
+        kind: str,
+        role: str,
+        peer: str,
+        *,
+        offer: dict[str, Any] | None = None,
+        agreement: dict[str, Any] | None = None,
+        agreement_id: str | None = None,
+    ) -> None:
+        if agreement is not None:
+            agreement_id = agreement.get("@id")
+        with self.condition:
+            with self.connect() as connection:
+                connection.execute(
+                    """INSERT INTO processes
+                    (provider_pid, consumer_pid, kind, role, peer, state, offer_json,
+                     agreement_json, agreement_id)
+                    VALUES (?, ?, ?, ?, ?, 'REQUESTED', ?, ?, ?)""",
+                    (
+                        provider_pid,
+                        consumer_pid,
+                        kind,
+                        role,
+                        peer,
+                        json.dumps(offer, sort_keys=True) if offer is not None else None,
+                        json.dumps(agreement, sort_keys=True) if agreement else None,
+                        agreement_id,
+                    ),
+                )
+            self.condition.notify_all()
+
     def create_negotiation(
         self,
         provider_pid: str,
@@ -72,44 +122,63 @@ class Database:
         offer: dict[str, Any],
         agreement: dict[str, Any] | None = None,
     ) -> None:
-        with self.condition:
-            with self.connect() as connection:
-                connection.execute(
-                    """INSERT INTO negotiations
-                    (provider_pid, consumer_pid, role, peer, state, offer_json, agreement_json)
-                    VALUES (?, ?, ?, ?, 'REQUESTED', ?, ?)""",
-                    (
-                        provider_pid,
-                        consumer_pid,
-                        role,
-                        peer,
-                        json.dumps(offer, sort_keys=True),
-                        json.dumps(agreement, sort_keys=True) if agreement else None,
-                    ),
-                )
-            self.condition.notify_all()
+        self.create_process(
+            provider_pid,
+            consumer_pid,
+            NEGOTIATION,
+            role,
+            peer,
+            offer=offer,
+            agreement=agreement,
+        )
+
+    def create_transfer(
+        self,
+        provider_pid: str,
+        consumer_pid: str,
+        role: str,
+        peer: str,
+        agreement_id: str,
+    ) -> None:
+        self.create_process(
+            provider_pid,
+            consumer_pid,
+            TRANSFER,
+            role,
+            peer,
+            agreement_id=agreement_id,
+        )
 
     def latest_negotiation(self) -> dict[str, Any] | None:
         with self.connect() as connection:
             row = connection.execute(
-                "SELECT consumer_pid FROM negotiations ORDER BY rowid DESC LIMIT 1"
+                "SELECT consumer_pid FROM processes WHERE kind = ? "
+                "ORDER BY rowid DESC LIMIT 1",
+                (NEGOTIATION,),
             ).fetchone()
-        return self.get_negotiation(consumer_pid=row["consumer_pid"]) if row else None
+        return (
+            self.get_negotiation(consumer_pid=row["consumer_pid"]) if row else None
+        )
 
-    def bind_provider_pid(self, consumer_pid: str, provider_pid: str) -> None:
+    def bind_provider_pid(
+        self, consumer_pid: str, provider_pid: str, *, kind: str = NEGOTIATION
+    ) -> None:
         with self.condition:
             with self.connect() as connection:
                 connection.execute(
-                    "UPDATE negotiations SET provider_pid = ? WHERE consumer_pid = ?",
-                    (provider_pid, consumer_pid),
+                    "UPDATE processes SET provider_pid = ? "
+                    "WHERE consumer_pid = ? AND kind = ?",
+                    (provider_pid, consumer_pid, kind),
                 )
             self.condition.notify_all()
 
-    def wait_for_provider_pid(self, consumer_pid: str, timeout: float = 2) -> str | None:
+    def wait_for_provider_pid(
+        self, consumer_pid: str, timeout: float = 2, *, kind: str = NEGOTIATION
+    ) -> str | None:
         deadline = time.monotonic() + timeout
         with self.condition:
             while True:
-                process = self.get_negotiation(consumer_pid=consumer_pid)
+                process = self.get_process(kind, consumer_pid=consumer_pid)
                 if process is None or process["blocked"]:
                     return None
                 if not process["provider_pid"].startswith("urn:uuid:pending-"):
@@ -120,12 +189,17 @@ class Database:
                 self.condition.wait(remaining)
 
     def wait_for_state(
-        self, provider_pid: str, current: str, timeout: float = 2
+        self,
+        provider_pid: str,
+        current: str,
+        timeout: float = 2,
+        *,
+        kind: str = NEGOTIATION,
     ) -> dict[str, Any] | None:
         deadline = time.monotonic() + timeout
         with self.condition:
             while True:
-                process = self.get_negotiation(provider_pid=provider_pid)
+                process = self.get_process(kind, provider_pid=provider_pid)
                 if process is None or process["state"] != current or process["blocked"]:
                     return process
                 remaining = deadline - time.monotonic()
@@ -133,24 +207,63 @@ class Database:
                     return process
                 self.condition.wait(remaining)
 
-    def get_negotiation(
-        self, provider_pid: str | None = None, consumer_pid: str | None = None
+    def get_process(
+        self,
+        kind: str,
+        provider_pid: str | None = None,
+        consumer_pid: str | None = None,
+        agreement_id: str | None = None,
     ) -> dict[str, Any] | None:
+        clauses = ["kind = ?"]
+        values: list[Any] = [kind]
         if provider_pid is not None:
-            clause, value = "provider_pid = ?", provider_pid
+            clauses.append("provider_pid = ?")
+            values.append(provider_pid)
+        elif consumer_pid is not None:
+            clauses.append("consumer_pid = ?")
+            values.append(consumer_pid)
+        elif agreement_id is not None:
+            clauses.append("agreement_id = ?")
+            values.append(agreement_id)
         else:
-            clause, value = "consumer_pid = ?", consumer_pid
+            raise ValueError("A process lookup key is required")
+        query = f"SELECT * FROM processes WHERE {' AND '.join(clauses)}"
         with self.connect() as connection:
-            row = connection.execute(
-                f"SELECT * FROM negotiations WHERE {clause}", (value,)
-            ).fetchone()
+            row = connection.execute(query, values).fetchone()
         if row is None:
             return None
         result = dict(row)
-        result["offer"] = json.loads(result.pop("offer_json"))
-        agreement = result.pop("agreement_json")
-        result["agreement"] = json.loads(agreement) if agreement else None
+        offer_json = result.pop("offer_json")
+        result["offer"] = json.loads(offer_json) if offer_json is not None else None
+        agreement_json = result.pop("agreement_json")
+        result["agreement"] = json.loads(agreement_json) if agreement_json else None
         return result
+
+    def get_negotiation(
+        self,
+        provider_pid: str | None = None,
+        consumer_pid: str | None = None,
+        agreement_id: str | None = None,
+    ) -> dict[str, Any] | None:
+        return self.get_process(
+            NEGOTIATION,
+            provider_pid=provider_pid,
+            consumer_pid=consumer_pid,
+            agreement_id=agreement_id,
+        )
+
+    def get_transfer(
+        self,
+        provider_pid: str | None = None,
+        consumer_pid: str | None = None,
+        agreement_id: str | None = None,
+    ) -> dict[str, Any] | None:
+        return self.get_process(
+            TRANSFER,
+            provider_pid=provider_pid,
+            consumer_pid=consumer_pid,
+            agreement_id=agreement_id,
+        )
 
     def transition(
         self,
@@ -160,17 +273,22 @@ class Database:
         at: str,
         event: str,
         agreement: dict[str, Any] | None = None,
+        *,
+        kind: str = NEGOTIATION,
     ) -> bool:
         with self.condition:
             with self.connect() as connection:
                 cursor = connection.execute(
-                    "UPDATE negotiations SET state = ?, "
-                    "agreement_json = COALESCE(?, agreement_json) "
-                    "WHERE provider_pid = ? AND state = ? AND blocked = 0",
+                    "UPDATE processes SET state = ?, "
+                    "agreement_json = COALESCE(?, agreement_json), "
+                    "agreement_id = COALESCE(?, agreement_id) "
+                    "WHERE provider_pid = ? AND kind = ? AND state = ? AND blocked = 0",
                     (
                         state,
                         json.dumps(agreement, sort_keys=True) if agreement else None,
+                        agreement.get("@id") if agreement else None,
                         provider_pid,
+                        kind,
                         expected,
                     ),
                 )
@@ -178,22 +296,31 @@ class Database:
                     return False
                 connection.execute(
                     "INSERT INTO audit (at, event, peer, process_id, detail) "
-                    "SELECT ?, ?, peer, provider_pid, ? FROM negotiations WHERE provider_pid = ?",
-                    (at, event, state, provider_pid),
+                    "SELECT ?, ?, peer, provider_pid, ? FROM processes "
+                    "WHERE provider_pid = ? AND kind = ?",
+                    (at, event, state, provider_pid, kind),
                 )
             self.condition.notify_all()
             return True
 
-    def block_negotiation(
-        self, provider_pid: str, at: str, detail: str, expected: str | None = None
+    def block_process(
+        self,
+        provider_pid: str,
+        at: str,
+        detail: str,
+        expected: str | None = None,
+        *,
+        kind: str = NEGOTIATION,
     ) -> bool:
+        terminals = TERMINAL_STATES[kind]
+        placeholders = ", ".join("?" for _ in terminals)
         with self.condition:
             with self.connect() as connection:
                 query = (
-                    "UPDATE negotiations SET blocked = 1 WHERE provider_pid = ? "
-                    "AND blocked = 0 AND state NOT IN ('FINALIZED', 'TERMINATED')"
+                    "UPDATE processes SET blocked = 1 WHERE provider_pid = ? AND kind = ? "
+                    f"AND blocked = 0 AND state NOT IN ({placeholders})"
                 )
-                params: list[Any] = [provider_pid]
+                params: list[Any] = [provider_pid, kind, *terminals]
                 if expected is not None:
                     query += " AND state = ?"
                     params.append(expected)
@@ -201,30 +328,63 @@ class Database:
                 if cursor.rowcount == 1:
                     connection.execute(
                         "INSERT INTO audit (at, event, peer, process_id, detail) "
-                        "SELECT ?, 'callback_failed', peer, provider_pid, ? FROM negotiations "
-                        "WHERE provider_pid = ?",
-                        (at, detail, provider_pid),
+                        "SELECT ?, 'callback_failed', peer, provider_pid, ? FROM processes "
+                        "WHERE provider_pid = ? AND kind = ?",
+                        (at, detail, provider_pid, kind),
                     )
             self.condition.notify_all()
             return cursor.rowcount == 1
 
-    def wait_for_terminal(self, provider_pid: str, timeout: float = 5) -> dict[str, Any] | None:
+    def block_negotiation(
+        self, provider_pid: str, at: str, detail: str, expected: str | None = None
+    ) -> bool:
+        return self.block_process(provider_pid, at, detail, expected, kind=NEGOTIATION)
+
+    def block_transfer(
+        self, provider_pid: str, at: str, detail: str, expected: str | None = None
+    ) -> bool:
+        return self.block_process(provider_pid, at, detail, expected, kind=TRANSFER)
+
+    def wait_for_terminal(
+        self, provider_pid: str, timeout: float = 5, *, kind: str = NEGOTIATION
+    ) -> dict[str, Any] | None:
+        terminals = TERMINAL_STATES[kind]
         deadline = time.monotonic() + timeout
         with self.condition:
             while True:
-                process = self.get_negotiation(provider_pid=provider_pid)
-                if process and (process["state"] == "TERMINATED" or process["blocked"]):
-                    return process
-                if process and process["state"] == "FINALIZED":
+                process = self.get_process(kind, provider_pid=provider_pid)
+                if process and (process["state"] in terminals or process["blocked"]):
                     return process
                 remaining = deadline - time.monotonic()
                 if remaining <= 0:
                     return process
                 self.condition.wait(remaining)
 
+    def set_transfer_token(
+        self, provider_pid: str, token_hash: str, token_expires: float
+    ) -> bool:
+        with self.condition:
+            with self.connect() as connection:
+                cursor = connection.execute(
+                    "UPDATE processes SET token_hash = ?, token_expires = ? "
+                    "WHERE provider_pid = ? AND kind = ? AND blocked = 0 "
+                    "AND state = 'REQUESTED'",
+                    (token_hash, token_expires, provider_pid, TRANSFER),
+                )
+            self.condition.notify_all()
+            return cursor.rowcount == 1
+
     def negotiation_count(self) -> int:
+        return self.process_count(NEGOTIATION)
+
+    def transfer_count(self) -> int:
+        return self.process_count(TRANSFER)
+
+    def process_count(self, kind: str) -> int:
         with self.connect() as connection:
-            row = connection.execute("SELECT COUNT(*) AS count FROM negotiations").fetchone()
+            row = connection.execute(
+                "SELECT COUNT(*) AS count FROM processes WHERE kind = ?", (kind,)
+            ).fetchone()
         return row["count"]
 
     def audit_count(self, event: str | None = None) -> int:

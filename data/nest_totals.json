@@ -1,0 +1,994 @@
+{
+  "_links": {
+    "self": {
+      "href": "/v1/measurements?type=nest_count&limit=100&offset=0",
+      "title": "This page"
+    },
+    "first": {
+      "href": "/v1/measurements?type=nest_count&limit=100&offset=0",
+      "title": "First page"
+    }
+  },
+  "total": 21,
+  "limit": 100,
+  "offset": 0,
+  "end_of_records": true,
+  "results": [
+    {
+      "_links": {
+        "self": {
+          "href": "/v1/measurements/taola-lusa-2024-003",
+          "title": "This measurement"
+        },
+        "dataset": {
+          "href": "/v1/sources",
+          "title": "Provenance of every source"
+        },
+        "island": {
+          "href": "/v1/islands/boa-vista",
+          "title": "Island"
+        }
+      },
+      "measurement_id": "taola-lusa-2024-003",
+      "dataset_id": "taola-lusa-2024",
+      "event_date": "2023",
+      "island_id": "boa-vista",
+      "location_id": null,
+      "location_label": "Boa Vista",
+      "scientific_name": null,
+      "gbif_usage_key": null,
+      "measurement_type": "nest_count",
+      "measurement_value": 75998.0,
+      "value_min": null,
+      "value_max": null,
+      "value_qualifier": "exact",
+      "measurement_unit": "nests",
+      "taxonomic_group": null,
+      "is_total": false,
+      "spatial_scope": "island_wide",
+      "coverage": "Boa Vista",
+      "survey_method": null,
+      "series_id": "island_wide:boa-vista:nest_count:nests:-:-",
+      "measurement_remarks": "island total for the 2023 season, island-wide rather than per monitored beach",
+      "source_section": "Expresso das Ilhas / Lusa, 17 April 2024",
+      "license": "attribution required (not stated)"
+    },
+    {
+      "_links": {
+        "self": {
+          "href": "/v1/measurements/taola-lusa-2024-004",
+          "title": "This measurement"
+        },
+        "dataset": {
+          "href": "/v1/sources",
+          "title": "Provenance of every source"
+        },
+        "island": {
+          "href": "/v1/islands/sal",
+          "title": "Island"
+        }
+      },
+      "measurement_id": "taola-lusa-2024-004",
+      "dataset_id": "taola-lusa-2024",
+      "event_date": "2023",
+      "island_id": "sal",
+      "location_id": null,
+      "location_label": "Sal",
+      "scientific_name": null,
+      "gbif_usage_key": null,
+      "measurement_type": "nest_count",
+      "measurement_value": 25485.0,
+      "value_min": null,
+      "value_max": null,
+      "value_qualifier": "exact",
+      "measurement_unit": "nests",
+      "taxonomic_group": null,
+      "is_total": false,
+      "spatial_scope": "island_wide",
+      "coverage": "Sal",
+      "survey_method": null,
+      "series_id": "island_wide:sal:nest_count:nests:-:-",
+      "measurement_remarks": "island total for the 2023 season",
+      "source_section": "Expresso das Ilhas / Lusa, 17 April 2024",
+      "license": "attribution required (not stated)"
+    },
+    {
+      "_links": {
+        "self": {
+          "href": "/v1/measurements/taola-lusa-2024-005",
+          "title": "This measurement"
+        },
+        "dataset": {
+          "href": "/v1/sources",
+          "title": "Provenance of every source"
+        },
+        "island": {
+          "href": "/v1/islands/maio",
+          "title": "Island"
+        }
+      },
+      "measurement_id": "taola-lusa-2024-005",
+      "dataset_id": "taola-lusa-2024",
+      "event_date": "2023",
+      "island_id": "maio",
+      "location_id": null,
+      "location_label": "Maio",
+      "scientific_name": null,
+      "gbif_usage_key": null,
+      "measurement_type": "nest_count",
+      "measurement_value": 14995.0,
+      "value_min": null,
+      "value_max": null,
+      "value_qualifier": "exact",
+      "measurement_unit": "nests",
+      "taxonomic_group": null,
+      "is_total": false,
+      "spatial_scope": "island_wide",
+      "coverage": "Maio",
+      "survey_method": null,
+      "series_id": "island_wide:maio:nest_count:nests:-:-",
+      "measurement_remarks": "island total for the 2023 season. The article states these three islands hold 95% of national nesting, but the three figures sum to 116 478, which is 90% of the 129 370 national total; both figures are kept as printed",
+      "source_section": "Expresso das Ilhas / Lusa, 17 April 2024",
+      "license": "attribution required (not stated)"
+    },
+    {
+      "_links": {
+        "self": {
+          "href": "/v1/measurements/turtle-foundation-ar-2022-001",
+          "title": "This measurement"
+        },
+        "dataset": {
+          "href": "/v1/sources",
+          "title": "Provenance of every source"
+        },
+        "island": {
+          "href": "/v1/islands/boa-vista",
+          "title": "Island"
+        },
+        "species": {
+          "href": "/v1/species/8894817",
+          "title": "Species profile"
+        },
+        "species_measurements": {
+          "href": "/v1/measurements?species=Caretta+caretta",
+          "title": "Other figures for this taxon"
+        }
+      },
+      "measurement_id": "turtle-foundation-ar-2022-001",
+      "dataset_id": "turtle-foundation-ar-2022",
+      "event_date": "2009",
+      "island_id": "boa-vista",
+      "location_id": null,
+      "location_label": "beaches monitored by Fundação Tartaruga and community-based projects",
+      "scientific_name": "Caretta caretta",
+      "gbif_usage_key": 8894817,
+      "measurement_type": "nest_count",
+      "measurement_value": 1602.0,
+      "value_min": null,
+      "value_max": null,
+      "value_qualifier": "exact",
+      "measurement_unit": "nests",
+      "taxonomic_group": null,
+      "is_total": false,
+      "spatial_scope": "monitored_beaches",
+      "coverage": "beaches monitored by Fundação Tartaruga and community-based projects",
+      "survey_method": null,
+      "series_id": "monitored_beaches:boa-vista:nest_count:nests:caretta-caretta:-",
+      "measurement_remarks": "series read from the chart on p.20, which is the revised series: the caption states the 2021 figure was raised by 779 nests against the 2021 annual report after data were updated. Varandinha is included here with a share of around 12%",
+      "source_section": "Data collection and research, chart p.20 (nesting seasons 2009-2022)",
+      "license": "facts from report; attribution required"
+    },
+    {
+      "_links": {
+        "self": {
+          "href": "/v1/measurements/turtle-foundation-ar-2022-002",
+          "title": "This measurement"
+        },
+        "dataset": {
+          "href": "/v1/sources",
+          "title": "Provenance of every source"
+        },
+        "island": {
+          "href": "/v1/islands/boa-vista",
+          "title": "Island"
+        },
+        "species": {
+          "href": "/v1/species/8894817",
+          "title": "Species profile"
+        },
+        "species_measurements": {
+          "href": "/v1/measurements?species=Caretta+caretta",
+          "title": "Other figures for this taxon"
+        }
+      },
+      "measurement_id": "turtle-foundation-ar-2022-002",
+      "dataset_id": "turtle-foundation-ar-2022",
+      "event_date": "2010",
+      "island_id": "boa-vista",
+      "location_id": null,
+      "location_label": "beaches monitored by Fundação Tartaruga and community-based projects",
+      "scientific_name": "Caretta caretta",
+      "gbif_usage_key": 8894817,
+      "measurement_type": "nest_count",
+      "measurement_value": 1620.0,
+      "value_min": null,
+      "value_max": null,
+      "value_qualifier": "exact",
+      "measurement_unit": "nests",
+      "taxonomic_group": null,
+      "is_total": false,
+      "spatial_scope": "monitored_beaches",
+      "coverage": "beaches monitored by Fundação Tartaruga and community-based projects",
+      "survey_method": null,
+      "series_id": "monitored_beaches:boa-vista:nest_count:nests:caretta-caretta:-",
+      "measurement_remarks": "series read from the chart on p.20, which is the revised series: the caption states the 2021 figure was raised by 779 nests against the 2021 annual report after data were updated. Varandinha is included here with a share of around 12%",
+      "source_section": "Data collection and research, chart p.20 (nesting seasons 2009-2022)",
+      "license": "facts from report; attribution required"
+    },
+    {
+      "_links": {
+        "self": {
+          "href": "/v1/measurements/turtle-foundation-ar-2022-003",
+          "title": "This measurement"
+        },
+        "dataset": {
+          "href": "/v1/sources",
+          "title": "Provenance of every source"
+        },
+        "island": {
+          "href": "/v1/islands/boa-vista",
+          "title": "Island"
+        },
+        "species": {
+          "href": "/v1/species/8894817",
+          "title": "Species profile"
+        },
+        "species_measurements": {
+          "href": "/v1/measurements?species=Caretta+caretta",
+          "title": "Other figures for this taxon"
+        }
+      },
+      "measurement_id": "turtle-foundation-ar-2022-003",
+      "dataset_id": "turtle-foundation-ar-2022",
+      "event_date": "2011",
+      "island_id": "boa-vista",
+      "location_id": null,
+      "location_label": "beaches monitored by Fundação Tartaruga and community-based projects",
+      "scientific_name": "Caretta caretta",
+      "gbif_usage_key": 8894817,
+      "measurement_type": "nest_count",
+      "measurement_value": 903.0,
+      "value_min": null,
+      "value_max": null,
+      "value_qualifier": "exact",
+      "measurement_unit": "nests",
+      "taxonomic_group": null,
+      "is_total": false,
+      "spatial_scope": "monitored_beaches",
+      "coverage": "beaches monitored by Fundação Tartaruga and community-based projects",
+      "survey_method": null,
+      "series_id": "monitored_beaches:boa-vista:nest_count:nests:caretta-caretta:-",
+      "measurement_remarks": "series read from the chart on p.20, which is the revised series: the caption states the 2021 figure was raised by 779 nests against the 2021 annual report after data were updated. Varandinha is included here with a share of around 12%",
+      "source_section": "Data collection and research, chart p.20 (nesting seasons 2009-2022)",
+      "license": "facts from report; attribution required"
+    },
+    {
+      "_links": {
+        "self": {
+          "href": "/v1/measurements/turtle-foundation-ar-2022-004",
+          "title": "This measurement"
+        },
+        "dataset": {
+          "href": "/v1/sources",
+          "title": "Provenance of every source"
+        },
+        "island": {
+          "href": "/v1/islands/boa-vista",
+          "title": "Island"
+        },
+        "species": {
+          "href": "/v1/species/8894817",
+          "title": "Species profile"
+        },
+        "species_measurements": {
+          "href": "/v1/measurements?species=Caretta+caretta",
+          "title": "Other figures for this taxon"
+        }
+      },
+      "measurement_id": "turtle-foundation-ar-2022-004",
+      "dataset_id": "turtle-foundation-ar-2022",
+      "event_date": "2012",
+      "island_id": "boa-vista",
+      "location_id": null,
+      "location_label": "beaches monitored by Fundação Tartaruga and community-based projects",
+      "scientific_name": "Caretta caretta",
+      "gbif_usage_key": 8894817,
+      "measurement_type": "nest_count",
+      "measurement_value": 3973.0,
+      "value_min": null,
+      "value_max": null,
+      "value_qualifier": "exact",
+      "measurement_unit": "nests",
+      "taxonomic_group": null,
+      "is_total": false,
+      "spatial_scope": "monitored_beaches",
+      "coverage": "beaches monitored by Fundação Tartaruga and community-based projects",
+      "survey_method": null,
+      "series_id": "monitored_beaches:boa-vista:nest_count:nests:caretta-caretta:-",
+      "measurement_remarks": "series read from the chart on p.20, which is the revised series: the caption states the 2021 figure was raised by 779 nests against the 2021 annual report after data were updated. Varandinha is included here with a share of around 12%",
+      "source_section": "Data collection and research, chart p.20 (nesting seasons 2009-2022)",
+      "license": "facts from report; attribution required"
+    },
+    {
+      "_links": {
+        "self": {
+          "href": "/v1/measurements/turtle-foundation-ar-2022-005",
+          "title": "This measurement"
+        },
+        "dataset": {
+          "href": "/v1/sources",
+          "title": "Provenance of every source"
+        },
+        "island": {
+          "href": "/v1/islands/boa-vista",
+          "title": "Island"
+        },
+        "species": {
+          "href": "/v1/species/8894817",
+          "title": "Species profile"
+        },
+        "species_measurements": {
+          "href": "/v1/measurements?species=Caretta+caretta",
+          "title": "Other figures for this taxon"
+        }
+      },
+      "measurement_id": "turtle-foundation-ar-2022-005",
+      "dataset_id": "turtle-foundation-ar-2022",
+      "event_date": "2013",
+      "island_id": "boa-vista",
+      "location_id": null,
+      "location_label": "beaches monitored by Fundação Tartaruga and community-based projects",
+      "scientific_name": "Caretta caretta",
+      "gbif_usage_key": 8894817,
+      "measurement_type": "nest_count",
+      "measurement_value": 2741.0,
+      "value_min": null,
+      "value_max": null,
+      "value_qualifier": "exact",
+      "measurement_unit": "nests",
+      "taxonomic_group": null,
+      "is_total": false,
+      "spatial_scope": "monitored_beaches",
+      "coverage": "beaches monitored by Fundação Tartaruga and community-based projects",
+      "survey_method": null,
+      "series_id": "monitored_beaches:boa-vista:nest_count:nests:caretta-caretta:-",
+      "measurement_remarks": "series read from the chart on p.20, which is the revised series: the caption states the 2021 figure was raised by 779 nests against the 2021 annual report after data were updated. Varandinha is included here with a share of around 12%",
+      "source_section": "Data collection and research, chart p.20 (nesting seasons 2009-2022)",
+      "license": "facts from report; attribution required"
+    },
+    {
+      "_links": {
+        "self": {
+          "href": "/v1/measurements/turtle-foundation-ar-2022-006",
+          "title": "This measurement"
+        },
+        "dataset": {
+          "href": "/v1/sources",
+          "title": "Provenance of every source"
+        },
+        "island": {
+          "href": "/v1/islands/boa-vista",
+          "title": "Island"
+        },
+        "species": {
+          "href": "/v1/species/8894817",
+          "title": "Species profile"
+        },
+        "species_measurements": {
+          "href": "/v1/measurements?species=Caretta+caretta",
+          "title": "Other figures for this taxon"
+        }
+      },
+      "measurement_id": "turtle-foundation-ar-2022-006",
+      "dataset_id": "turtle-foundation-ar-2022",
+      "event_date": "2014",
+      "island_id": "boa-vista",
+      "location_id": null,
+      "location_label": "beaches monitored by Fundação Tartaruga and community-based projects",
+      "scientific_name": "Caretta caretta",
+      "gbif_usage_key": 8894817,
+      "measurement_type": "nest_count",
+      "measurement_value": 1524.0,
+      "value_min": null,
+      "value_max": null,
+      "value_qualifier": "exact",
+      "measurement_unit": "nests",
+      "taxonomic_group": null,
+      "is_total": false,
+      "spatial_scope": "monitored_beaches",
+      "coverage": "beaches monitored by Fundação Tartaruga and community-based projects",
+      "survey_method": null,
+      "series_id": "monitored_beaches:boa-vista:nest_count:nests:caretta-caretta:-",
+      "measurement_remarks": "series read from the chart on p.20, which is the revised series: the caption states the 2021 figure was raised by 779 nests against the 2021 annual report after data were updated. Varandinha is included here with a share of around 12%",
+      "source_section": "Data collection and research, chart p.20 (nesting seasons 2009-2022)",
+      "license": "facts from report; attribution required"
+    },
+    {
+      "_links": {
+        "self": {
+          "href": "/v1/measurements/turtle-foundation-ar-2022-007",
+          "title": "This measurement"
+        },
+        "dataset": {
+          "href": "/v1/sources",
+          "title": "Provenance of every source"
+        },
+        "island": {
+          "href": "/v1/islands/boa-vista",
+          "title": "Island"
+        },
+        "species": {
+          "href": "/v1/species/8894817",
+          "title": "Species profile"
+        },
+        "species_measurements": {
+          "href": "/v1/measurements?species=Caretta+caretta",
+          "title": "Other figures for this taxon"
+        }
+      },
+      "measurement_id": "turtle-foundation-ar-2022-007",
+      "dataset_id": "turtle-foundation-ar-2022",
+      "event_date": "2015",
+      "island_id": "boa-vista",
+      "location_id": null,
+      "location_label": "beaches monitored by Fundação Tartaruga and community-based projects",
+      "scientific_name": "Caretta caretta",
+      "gbif_usage_key": 8894817,
+      "measurement_type": "nest_count",
+      "measurement_value": 1765.0,
+      "value_min": null,
+      "value_max": null,
+      "value_qualifier": "exact",
+      "measurement_unit": "nests",
+      "taxonomic_group": null,
+      "is_total": false,
+      "spatial_scope": "monitored_beaches",
+      "coverage": "beaches monitored by Fundação Tartaruga and community-based projects",
+      "survey_method": null,
+      "series_id": "monitored_beaches:boa-vista:nest_count:nests:caretta-caretta:-",
+      "measurement_remarks": "series read from the chart on p.20, which is the revised series: the caption states the 2021 figure was raised by 779 nests against the 2021 annual report after data were updated. Varandinha is included here with a share of around 12%",
+      "source_section": "Data collection and research, chart p.20 (nesting seasons 2009-2022)",
+      "license": "facts from report; attribution required"
+    },
+    {
+      "_links": {
+        "self": {
+          "href": "/v1/measurements/turtle-foundation-ar-2022-008",
+          "title": "This measurement"
+        },
+        "dataset": {
+          "href": "/v1/sources",
+          "title": "Provenance of every source"
+        },
+        "island": {
+          "href": "/v1/islands/boa-vista",
+          "title": "Island"
+        },
+        "species": {
+          "href": "/v1/species/8894817",
+          "title": "Species profile"
+        },
+        "species_measurements": {
+          "href": "/v1/measurements?species=Caretta+caretta",
+          "title": "Other figures for this taxon"
+        }
+      },
+      "measurement_id": "turtle-foundation-ar-2022-008",
+      "dataset_id": "turtle-foundation-ar-2022",
+      "event_date": "2016",
+      "island_id": "boa-vista",
+      "location_id": null,
+      "location_label": "beaches monitored by Fundação Tartaruga and community-based projects",
+      "scientific_name": "Caretta caretta",
+      "gbif_usage_key": 8894817,
+      "measurement_type": "nest_count",
+      "measurement_value": 4062.0,
+      "value_min": null,
+      "value_max": null,
+      "value_qualifier": "exact",
+      "measurement_unit": "nests",
+      "taxonomic_group": null,
+      "is_total": false,
+      "spatial_scope": "monitored_beaches",
+      "coverage": "beaches monitored by Fundação Tartaruga and community-based projects",
+      "survey_method": null,
+      "series_id": "monitored_beaches:boa-vista:nest_count:nests:caretta-caretta:-",
+      "measurement_remarks": "series read from the chart on p.20, which is the revised series: the caption states the 2021 figure was raised by 779 nests against the 2021 annual report after data were updated. Varandinha is included here with a share of around 12%",
+      "source_section": "Data collection and research, chart p.20 (nesting seasons 2009-2022)",
+      "license": "facts from report; attribution required"
+    },
+    {
+      "_links": {
+        "self": {
+          "href": "/v1/measurements/turtle-foundation-ar-2022-009",
+          "title": "This measurement"
+        },
+        "dataset": {
+          "href": "/v1/sources",
+          "title": "Provenance of every source"
+        },
+        "island": {
+          "href": "/v1/islands/boa-vista",
+          "title": "Island"
+        },
+        "species": {
+          "href": "/v1/species/8894817",
+          "title": "Species profile"
+        },
+        "species_measurements": {
+          "href": "/v1/measurements?species=Caretta+caretta",
+          "title": "Other figures for this taxon"
+        }
+      },
+      "measurement_id": "turtle-foundation-ar-2022-009",
+      "dataset_id": "turtle-foundation-ar-2022",
+      "event_date": "2017",
+      "island_id": "boa-vista",
+      "location_id": null,
+      "location_label": "beaches monitored by Fundação Tartaruga and community-based projects",
+      "scientific_name": "Caretta caretta",
+      "gbif_usage_key": 8894817,
+      "measurement_type": "nest_count",
+      "measurement_value": 5650.0,
+      "value_min": null,
+      "value_max": null,
+      "value_qualifier": "exact",
+      "measurement_unit": "nests",
+      "taxonomic_group": null,
+      "is_total": false,
+      "spatial_scope": "monitored_beaches",
+      "coverage": "beaches monitored by Fundação Tartaruga and community-based projects",
+      "survey_method": null,
+      "series_id": "monitored_beaches:boa-vista:nest_count:nests:caretta-caretta:-",
+      "measurement_remarks": "series read from the chart on p.20, which is the revised series: the caption states the 2021 figure was raised by 779 nests against the 2021 annual report after data were updated. Varandinha is included here with a share of around 12%",
+      "source_section": "Data collection and research, chart p.20 (nesting seasons 2009-2022)",
+      "license": "facts from report; attribution required"
+    },
+    {
+      "_links": {
+        "self": {
+          "href": "/v1/measurements/turtle-foundation-ar-2022-010",
+          "title": "This measurement"
+        },
+        "dataset": {
+          "href": "/v1/sources",
+          "title": "Provenance of every source"
+        },
+        "island": {
+          "href": "/v1/islands/boa-vista",
+          "title": "Island"
+        },
+        "species": {
+          "href": "/v1/species/8894817",
+          "title": "Species profile"
+        },
+        "species_measurements": {
+          "href": "/v1/measurements?species=Caretta+caretta",
+          "title": "Other figures for this taxon"
+        }
+      },
+      "measurement_id": "turtle-foundation-ar-2022-010",
+      "dataset_id": "turtle-foundation-ar-2022",
+      "event_date": "2018",
+      "island_id": "boa-vista",
+      "location_id": null,
+      "location_label": "beaches monitored by Fundação Tartaruga and community-based projects",
+      "scientific_name": "Caretta caretta",
+      "gbif_usage_key": 8894817,
+      "measurement_type": "nest_count",
+      "measurement_value": 17181.0,
+      "value_min": null,
+      "value_max": null,
+      "value_qualifier": "exact",
+      "measurement_unit": "nests",
+      "taxonomic_group": null,
+      "is_total": false,
+      "spatial_scope": "monitored_beaches",
+      "coverage": "beaches monitored by Fundação Tartaruga and community-based projects",
+      "survey_method": null,
+      "series_id": "monitored_beaches:boa-vista:nest_count:nests:caretta-caretta:-",
+      "measurement_remarks": "series read from the chart on p.20, which is the revised series: the caption states the 2021 figure was raised by 779 nests against the 2021 annual report after data were updated. Varandinha is included here with a share of around 12%",
+      "source_section": "Data collection and research, chart p.20 (nesting seasons 2009-2022)",
+      "license": "facts from report; attribution required"
+    },
+    {
+      "_links": {
+        "self": {
+          "href": "/v1/measurements/turtle-foundation-ar-2022-011",
+          "title": "This measurement"
+        },
+        "dataset": {
+          "href": "/v1/sources",
+          "title": "Provenance of every source"
+        },
+        "island": {
+          "href": "/v1/islands/boa-vista",
+          "title": "Island"
+        },
+        "species": {
+          "href": "/v1/species/8894817",
+          "title": "Species profile"
+        },
+        "species_measurements": {
+          "href": "/v1/measurements?species=Caretta+caretta",
+          "title": "Other figures for this taxon"
+        }
+      },
+      "measurement_id": "turtle-foundation-ar-2022-011",
+      "dataset_id": "turtle-foundation-ar-2022",
+      "event_date": "2019",
+      "island_id": "boa-vista",
+      "location_id": null,
+      "location_label": "beaches monitored by Fundação Tartaruga and community-based projects",
+      "scientific_name": "Caretta caretta",
+      "gbif_usage_key": 8894817,
+      "measurement_type": "nest_count",
+      "measurement_value": 7232.0,
+      "value_min": null,
+      "value_max": null,
+      "value_qualifier": "exact",
+      "measurement_unit": "nests",
+      "taxonomic_group": null,
+      "is_total": false,
+      "spatial_scope": "monitored_beaches",
+      "coverage": "beaches monitored by Fundação Tartaruga and community-based projects",
+      "survey_method": null,
+      "series_id": "monitored_beaches:boa-vista:nest_count:nests:caretta-caretta:-",
+      "measurement_remarks": "series read from the chart on p.20, which is the revised series: the caption states the 2021 figure was raised by 779 nests against the 2021 annual report after data were updated. Varandinha is included here with a share of around 12%",
+      "source_section": "Data collection and research, chart p.20 (nesting seasons 2009-2022)",
+      "license": "facts from report; attribution required"
+    },
+    {
+      "_links": {
+        "self": {
+          "href": "/v1/measurements/turtle-foundation-ar-2022-012",
+          "title": "This measurement"
+        },
+        "dataset": {
+          "href": "/v1/sources",
+          "title": "Provenance of every source"
+        },
+        "island": {
+          "href": "/v1/islands/boa-vista",
+          "title": "Island"
+        },
+        "species": {
+          "href": "/v1/species/8894817",
+          "title": "Species profile"
+        },
+        "species_measurements": {
+          "href": "/v1/measurements?species=Caretta+caretta",
+          "title": "Other figures for this taxon"
+        }
+      },
+      "measurement_id": "turtle-foundation-ar-2022-012",
+      "dataset_id": "turtle-foundation-ar-2022",
+      "event_date": "2020",
+      "island_id": "boa-vista",
+      "location_id": null,
+      "location_label": "beaches monitored by Fundação Tartaruga and community-based projects",
+      "scientific_name": "Caretta caretta",
+      "gbif_usage_key": 8894817,
+      "measurement_type": "nest_count",
+      "measurement_value": 28558.0,
+      "value_min": null,
+      "value_max": null,
+      "value_qualifier": "exact",
+      "measurement_unit": "nests",
+      "taxonomic_group": null,
+      "is_total": false,
+      "spatial_scope": "monitored_beaches",
+      "coverage": "beaches monitored by Fundação Tartaruga and community-based projects",
+      "survey_method": null,
+      "series_id": "monitored_beaches:boa-vista:nest_count:nests:caretta-caretta:-",
+      "measurement_remarks": "series read from the chart on p.20, which is the revised series: the caption states the 2021 figure was raised by 779 nests against the 2021 annual report after data were updated. Varandinha is included here with a share of around 12%. The report's body text gives 28 566 for 2020 against 28 558 on its own chart; the chart value is used",
+      "source_section": "Data collection and research, chart p.20 (nesting seasons 2009-2022)",
+      "license": "facts from report; attribution required"
+    },
+    {
+      "_links": {
+        "self": {
+          "href": "/v1/measurements/turtle-foundation-ar-2022-013",
+          "title": "This measurement"
+        },
+        "dataset": {
+          "href": "/v1/sources",
+          "title": "Provenance of every source"
+        },
+        "island": {
+          "href": "/v1/islands/boa-vista",
+          "title": "Island"
+        },
+        "species": {
+          "href": "/v1/species/8894817",
+          "title": "Species profile"
+        },
+        "species_measurements": {
+          "href": "/v1/measurements?species=Caretta+caretta",
+          "title": "Other figures for this taxon"
+        }
+      },
+      "measurement_id": "turtle-foundation-ar-2022-013",
+      "dataset_id": "turtle-foundation-ar-2022",
+      "event_date": "2021",
+      "island_id": "boa-vista",
+      "location_id": null,
+      "location_label": "beaches monitored by Fundação Tartaruga and community-based projects",
+      "scientific_name": "Caretta caretta",
+      "gbif_usage_key": 8894817,
+      "measurement_type": "nest_count",
+      "measurement_value": 36146.0,
+      "value_min": null,
+      "value_max": null,
+      "value_qualifier": "exact",
+      "measurement_unit": "nests",
+      "taxonomic_group": null,
+      "is_total": false,
+      "spatial_scope": "monitored_beaches",
+      "coverage": "beaches monitored by Fundação Tartaruga and community-based projects",
+      "survey_method": null,
+      "series_id": "monitored_beaches:boa-vista:nest_count:nests:caretta-caretta:-",
+      "measurement_remarks": "series read from the chart on p.20, which is the revised series: the caption states the 2021 figure was raised by 779 nests against the 2021 annual report after data were updated. Varandinha is included here with a share of around 12%",
+      "source_section": "Data collection and research, chart p.20 (nesting seasons 2009-2022)",
+      "license": "facts from report; attribution required"
+    },
+    {
+      "_links": {
+        "self": {
+          "href": "/v1/measurements/turtle-foundation-ar-2022-014",
+          "title": "This measurement"
+        },
+        "dataset": {
+          "href": "/v1/sources",
+          "title": "Provenance of every source"
+        },
+        "island": {
+          "href": "/v1/islands/boa-vista",
+          "title": "Island"
+        },
+        "species": {
+          "href": "/v1/species/8894817",
+          "title": "Species profile"
+        },
+        "species_measurements": {
+          "href": "/v1/measurements?species=Caretta+caretta",
+          "title": "Other figures for this taxon"
+        }
+      },
+      "measurement_id": "turtle-foundation-ar-2022-014",
+      "dataset_id": "turtle-foundation-ar-2022",
+      "event_date": "2022",
+      "island_id": "boa-vista",
+      "location_id": null,
+      "location_label": "beaches monitored by Fundação Tartaruga and community-based projects",
+      "scientific_name": "Caretta caretta",
+      "gbif_usage_key": 8894817,
+      "measurement_type": "nest_count",
+      "measurement_value": 4718.0,
+      "value_min": null,
+      "value_max": null,
+      "value_qualifier": "exact",
+      "measurement_unit": "nests",
+      "taxonomic_group": null,
+      "is_total": false,
+      "spatial_scope": "monitored_beaches",
+      "coverage": "beaches monitored by Fundação Tartaruga and community-based projects",
+      "survey_method": null,
+      "series_id": "monitored_beaches:boa-vista:nest_count:nests:caretta-caretta:-",
+      "measurement_remarks": "the season this report covers. Excludes the 739 nests and 10 beach km of the second community-based project (Varandinha and Santa Mónica), which became independent and is left out of these statistics",
+      "source_section": "Data collection and research, chart p.20 (nesting seasons 2009-2022)",
+      "license": "facts from report; attribution required"
+    },
+    {
+      "_links": {
+        "self": {
+          "href": "/v1/measurements/turtle-foundation-ar-2023-028",
+          "title": "This measurement"
+        },
+        "dataset": {
+          "href": "/v1/sources",
+          "title": "Provenance of every source"
+        },
+        "island": {
+          "href": "/v1/islands/boa-vista",
+          "title": "Island"
+        },
+        "species": {
+          "href": "/v1/species/8894817",
+          "title": "Species profile"
+        },
+        "species_measurements": {
+          "href": "/v1/measurements?species=Caretta+caretta",
+          "title": "Other figures for this taxon"
+        }
+      },
+      "measurement_id": "turtle-foundation-ar-2023-028",
+      "dataset_id": "turtle-foundation-ar-2023",
+      "event_date": "2023-06/2023-10",
+      "island_id": "boa-vista",
+      "location_id": null,
+      "location_label": "monitored nesting beaches (5 camps + Bofareira)",
+      "scientific_name": "Caretta caretta",
+      "gbif_usage_key": 8894817,
+      "measurement_type": "nest_count",
+      "measurement_value": 10539.0,
+      "value_min": null,
+      "value_max": null,
+      "value_qualifier": "exact",
+      "measurement_unit": "nests",
+      "taxonomic_group": null,
+      "is_total": false,
+      "spatial_scope": "monitored_beaches",
+      "coverage": "30 km of nesting beach",
+      "survey_method": null,
+      "series_id": "monitored_beaches:boa-vista:nest_count:nests:caretta-caretta:-",
+      "measurement_remarks": "about twice 2022",
+      "source_section": "Projects Boa Vista > Data collection and research",
+      "license": "facts from report; attribution required"
+    },
+    {
+      "_links": {
+        "self": {
+          "href": "/v1/measurements/turtle-foundation-ar-2024-016",
+          "title": "This measurement"
+        },
+        "dataset": {
+          "href": "/v1/sources",
+          "title": "Provenance of every source"
+        },
+        "island": {
+          "href": "/v1/islands/boa-vista",
+          "title": "Island"
+        },
+        "species": {
+          "href": "/v1/species/8894817",
+          "title": "Species profile"
+        },
+        "species_measurements": {
+          "href": "/v1/measurements?species=Caretta+caretta",
+          "title": "Other figures for this taxon"
+        }
+      },
+      "measurement_id": "turtle-foundation-ar-2024-016",
+      "dataset_id": "turtle-foundation-ar-2024",
+      "event_date": "2024-05-25/2024-11-16",
+      "island_id": "boa-vista",
+      "location_id": null,
+      "location_label": "monitored nesting beaches (5 camps + Bofareira)",
+      "scientific_name": "Caretta caretta",
+      "gbif_usage_key": 8894817,
+      "measurement_type": "nest_count",
+      "measurement_value": 19188.0,
+      "value_min": null,
+      "value_max": null,
+      "value_qualifier": "exact",
+      "measurement_unit": "nests",
+      "taxonomic_group": null,
+      "is_total": false,
+      "spatial_scope": "monitored_beaches",
+      "coverage": "around 30 kilometres of patrol beach",
+      "survey_method": null,
+      "series_id": "monitored_beaches:boa-vista:nest_count:nests:caretta-caretta:-",
+      "measurement_remarks": "season ran until mid-November",
+      "source_section": "Projects Boa Vista > Data collection and research",
+      "license": "facts from report; attribution required"
+    },
+    {
+      "_links": {
+        "self": {
+          "href": "/v1/measurements/turtle-foundation-ar-2025-001",
+          "title": "This measurement"
+        },
+        "dataset": {
+          "href": "/v1/sources",
+          "title": "Provenance of every source"
+        },
+        "island": {
+          "href": "/v1/islands/boa-vista",
+          "title": "Island"
+        },
+        "species": {
+          "href": "/v1/species/8894817",
+          "title": "Species profile"
+        },
+        "species_measurements": {
+          "href": "/v1/measurements?species=Caretta+caretta",
+          "title": "Other figures for this taxon"
+        }
+      },
+      "measurement_id": "turtle-foundation-ar-2025-001",
+      "dataset_id": "turtle-foundation-ar-2025",
+      "event_date": "2025-06/2025-10",
+      "island_id": "boa-vista",
+      "location_id": null,
+      "location_label": "monitored nesting beaches (5 camps + Bofareira)",
+      "scientific_name": "Caretta caretta",
+      "gbif_usage_key": 8894817,
+      "measurement_type": "nest_count",
+      "measurement_value": 9563.0,
+      "value_min": null,
+      "value_max": null,
+      "value_qualifier": "exact",
+      "measurement_unit": "nests",
+      "taxonomic_group": null,
+      "is_total": false,
+      "spatial_scope": "monitored_beaches",
+      "coverage": "35 kilometres of beach we monitored",
+      "survey_method": null,
+      "series_id": "monitored_beaches:boa-vista:nest_count:nests:caretta-caretta:-",
+      "measurement_remarks": "9565 total nests of which 2 were green turtle",
+      "source_section": "Projects Boa Vista > Data collection and research",
+      "license": "facts from report; attribution required"
+    },
+    {
+      "_links": {
+        "self": {
+          "href": "/v1/measurements/turtle-foundation-ar-2025-002",
+          "title": "This measurement"
+        },
+        "dataset": {
+          "href": "/v1/sources",
+          "title": "Provenance of every source"
+        },
+        "island": {
+          "href": "/v1/islands/boa-vista",
+          "title": "Island"
+        },
+        "species": {
+          "href": "/v1/species/2442225",
+          "title": "Species profile"
+        },
+        "species_measurements": {
+          "href": "/v1/measurements?species=Chelonia+mydas",
+          "title": "Other figures for this taxon"
+        }
+      },
+      "measurement_id": "turtle-foundation-ar-2025-002",
+      "dataset_id": "turtle-foundation-ar-2025",
+      "event_date": "2025-06/2025-10",
+      "island_id": "boa-vista",
+      "location_id": null,
+      "location_label": "monitored nesting beaches (5 camps + Bofareira)",
+      "scientific_name": "Chelonia mydas",
+      "gbif_usage_key": 2442225,
+      "measurement_type": "nest_count",
+      "measurement_value": 2.0,
+      "value_min": null,
+      "value_max": null,
+      "value_qualifier": "exact",
+      "measurement_unit": "nests",
+      "taxonomic_group": null,
+      "is_total": false,
+      "spatial_scope": "monitored_beaches",
+      "coverage": "35 kilometres of beach we monitored",
+      "survey_method": null,
+      "series_id": "monitored_beaches:boa-vista:nest_count:nests:chelonia-mydas:-",
+      "measurement_remarks": "rare but regular occurrence",
+      "source_section": "Projects Boa Vista > Data collection and research",
+      "license": "facts from report; attribution required"
+    }
+  ],
+  "sources": [
+    "taola-lusa-2024",
+    "turtle-foundation-ar-2022",
+    "turtle-foundation-ar-2023",
+    "turtle-foundation-ar-2024",
+    "turtle-foundation-ar-2025"
+  ],
+  "retrieved_at": "2026-10-19",
+  "credits": [
+    "Turtle Foundation (Fundacao Tartaruga annual reports)",
+    "TAOLA+ via Lusa (Expresso das Ilhas, 17 April 2024)"
+  ],
+  "snapshot_note": "Fetched once from https://nosbiodiv.cv/v1/measurements?type=nest_count&limit=100. Rows use different scopes and must never be added together."
+}

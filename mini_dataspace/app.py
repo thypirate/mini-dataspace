@@ -8,6 +8,7 @@ from .config import Config
 from .db import Database
 from .negotiation import parse, register_negotiation_routes
 from .security import AuthenticationError, JWTService, authenticate
+from .transfer import load_datasets, register_transfer_routes
 from .transport import HTTPTransport
 from .trust import TrustStore
 
@@ -22,6 +23,11 @@ def create_app(config: Config) -> FastAPI:
     app.state.database = database
     app.state.jwt = JWTService(config.participant_id, config.private_key_path, trust, database)
     app.state.clock = lambda: datetime.now(UTC)
+    app.state.token_clock = lambda: datetime.now(UTC)
+    app.state.data_tokens = {}
+    app.state.datasets = (
+        load_datasets(config.root) if config.participant_id == "ngo" else {}
+    )
     app.state.transport = HTTPTransport()
 
     def error(status: int, reason: str) -> JSONResponse:
@@ -69,6 +75,7 @@ def create_app(config: Config) -> FastAPI:
         return JSONResponse(dataset)
 
     register_negotiation_routes(app)
+    register_transfer_routes(app)
     return app
 
 

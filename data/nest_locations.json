@@ -1,0 +1,72 @@
+{
+  "dataset": "nest-locations",
+  "synthetic": true,
+  "note": "Five invented points on a made-up beach, placed in open sea. No real nest data.",
+  "points": [
+    {
+      "id": "synthetic-nest-1",
+      "beach": "Praia das Conchas Inventadas",
+      "island": "Ilha de Coral Falso",
+      "latitude": 15.612,
+      "longitude": -22.734,
+      "observed_on": "2029-07-03",
+      "species": "Caretta caretta",
+      "nests": 3,
+      "synthetic": true,
+      "scope": "synthetic demo point, open sea",
+      "remarks": "Invented for the demo; this place does not exist."
+    },
+    {
+      "id": "synthetic-nest-2",
+      "beach": "Praia das Conchas Inventadas",
+      "island": "Ilha de Coral Falso",
+      "latitude": 15.6165,
+      "longitude": -22.7295,
+      "observed_on": "2029-07-04",
+      "species": "Caretta caretta",
+      "nests": 5,
+      "synthetic": true,
+      "scope": "synthetic demo point, open sea",
+      "remarks": "Invented for the demo; this place does not exist."
+    },
+    {
+      "id": "synthetic-nest-3",
+      "beach": "Praia das Conchas Inventadas",
+      "island": "Ilha de Coral Falso",
+      "latitude": 15.621,
+      "longitude": -22.725,
+      "observed_on": "2029-07-05",
+      "species": "Caretta caretta",
+      "nests": 2,
+      "synthetic": true,
+      "scope": "synthetic demo point, open sea",
+      "remarks": "Invented for the demo; this place does not exist."
+    },
+    {
+      "id": "synthetic-nest-4",
+      "beach": "Praia das Conchas Inventadas",
+      "island": "Ilha de Coral Falso",
+      "latitude": 15.6035,
+      "longitude": -22.7265,
+      "observed_on": "2029-07-06",
+      "species": "Caretta caretta",
+      "nests": 4,
+      "synthetic": true,
+      "scope": "synthetic demo point, open sea",
+      "remarks": "Invented for the demo; this place does not exist."
+    },
+    {
+      "id": "synthetic-nest-5",
+      "beach": "Praia das Conchas Inventadas",
+      "island": "Ilha de Coral Falso",
+      "latitude": 15.608,
+      "longitude": -22.722,
+      "observed_on": "2029-07-07",
+      "species": "Caretta caretta",
+      "nests": 1,
+      "synthetic": true,
+      "scope": "synthetic demo point, open sea",
+      "remarks": "Invented for the demo; this place does not exist."
+    }
+  ]
+}

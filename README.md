@@ -80,6 +80,9 @@ The demo only starts the connectors for now. To see the negotiations, read
 - **Purpose is approved, not observed.** The member list says who may use data for research. The code can't see
   what they do with it.
 - **Only part of the protocol is covered.** There are no counter-offers and no suspended transfers.
+- **A repeated transfer request is refused.** A second request with the same consumer process ID from the same member gets 400, not a second grant.
+- **A lost last confirmation stops the transfer.** If the provider does not get the final negotiation confirmation, it refuses the transfer request.
+- **Both sides can end a transfer at the same moment.** They can record different end states, but reading stops.
 - **It is a local demo.** Don't use its keys, certificates or member list for anything real.
 
 A production dataspace would add verified legal identities, managed keys and a tested connector such as
