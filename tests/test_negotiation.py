@@ -9,7 +9,6 @@ from support import (
     ControlledTransport,
     FakeClient,
     ValidatingClient,
-    ca_file,
     get_pair,
     message,
     post_as,
@@ -30,6 +29,7 @@ from mini_dataspace.negotiation import (
     send_finalized,
     send_termination,
 )
+from mini_dataspace.transport import tls_context
 
 
 async def run_three_negotiations(database_dir) -> None:
@@ -40,7 +40,7 @@ async def run_three_negotiations(database_dir) -> None:
             app.state.transport = transport
         ndb = apps["ngo"].state.database
         async with httpx.AsyncClient(
-            verify=ca_file(), timeout=5, follow_redirects=False
+            verify=tls_context(), timeout=5, follow_redirects=False
         ) as client:
             http = ValidatingClient(client, registry)
             results = []
@@ -152,7 +152,7 @@ async def run_fault_checks(database_dir) -> None:
         for app in apps.values():
             app.state.transport = transport
         async with httpx.AsyncClient(
-            verify=ca_file(), timeout=5, follow_redirects=False
+            verify=tls_context(), timeout=5, follow_redirects=False
         ) as client:
             http = ValidatingClient(client, registry)
             provider_url = BASE_URLS["ngo"] + "/dsp/negotiations/request"
@@ -319,7 +319,7 @@ async def run_early_delivery_checks(database_dir) -> None:
         for app in apps.values():
             app.state.transport = transport
         async with httpx.AsyncClient(
-            verify=ca_file(), timeout=5, follow_redirects=False
+            verify=tls_context(), timeout=5, follow_redirects=False
         ) as client:
             university = apps["university"]
             udb = university.state.database
@@ -520,7 +520,7 @@ async def run_termination_matrix(database_dir) -> None:
     states = ("REQUESTED", "AGREED", "VERIFIED", "FINALIZED", "TERMINATED")
     with run_connectors(database_dir=database_dir) as apps:
         async with httpx.AsyncClient(
-            verify=ca_file(), timeout=5, follow_redirects=False
+            verify=tls_context(), timeout=5, follow_redirects=False
         ) as client:
             for sender_role in ("consumer", "provider"):
                 if sender_role == "consumer":
@@ -593,7 +593,7 @@ async def run_request_pid_and_callback_checks(database_dir) -> None:
         ndb = apps["ngo"].state.database
         udb = apps["university"].state.database
         async with httpx.AsyncClient(
-            verify=ca_file(), timeout=5, follow_redirects=False
+            verify=tls_context(), timeout=5, follow_redirects=False
         ) as client:
             url = BASE_URLS["ngo"] + "/dsp/negotiations/request"
             for bad_pid in (
@@ -663,7 +663,7 @@ async def run_invalid_201_checks(database_dir) -> None:
     with run_connectors(database_dir=database_dir) as apps:
         tdb = apps["tours"].state.database
         async with httpx.AsyncClient(
-            verify=ca_file(), timeout=5, follow_redirects=False
+            verify=tls_context(), timeout=5, follow_redirects=False
         ) as client:
             def valid_response(body):
                 return {
@@ -814,7 +814,7 @@ async def run_verification_deadline_checks(database_dir) -> None:
         assert process["state"] == "AGREED"
         assert ndb.audit_count("callback_failed") == before_failed + 1
         async with httpx.AsyncClient(
-            verify=ca_file(), timeout=5, follow_redirects=False
+            verify=tls_context(), timeout=5, follow_redirects=False
         ) as client:
             late = await post_as(
                 client,
@@ -907,7 +907,7 @@ async def run_lost_reply_checks(database_dir) -> None:
         udb = apps["university"].state.database
         offer_body = request_offer("nest-totals")
         async with httpx.AsyncClient(
-            verify=ca_file(), timeout=5, follow_redirects=False
+            verify=tls_context(), timeout=5, follow_redirects=False
         ) as client:
             http = ValidatingClient(client, registry)
             # FINALIZED and TERMINATED rows cannot be blocked, and blocking audits once.
@@ -1048,7 +1048,7 @@ async def run_outsider_checks(database_dir) -> None:
             provider_pid, consumer_pid, "consumer", "ngo", offer_body
         )
         async with httpx.AsyncClient(
-            verify=ca_file(), timeout=5, follow_redirects=False
+            verify=tls_context(), timeout=5, follow_redirects=False
         ) as client:
             outsider = apps["tours"]
             before_ndb = ndb.audit_count()

@@ -7,12 +7,13 @@ import pytest
 from demo import run_connectors
 from mini_dataspace.app import create_app
 from mini_dataspace.config import BASE_URLS, ROOT, Config
+from mini_dataspace.transport import tls_context
 from mini_dataspace.trust import TrustError
 
 
 def test_three_connectors_start_with_verified_tls_and_no_public_triggers() -> None:
     with run_connectors():
-        with httpx.Client(verify=str(ROOT / "certs" / "ca.pem"), timeout=5) as client:
+        with httpx.Client(verify=tls_context(), timeout=5) as client:
             for member, base_url in BASE_URLS.items():
                 response = client.get(f"{base_url}/health")
                 assert response.status_code == 200

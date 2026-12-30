@@ -7,7 +7,8 @@ import pytest
 from schema_support import load_registry, validator
 
 from demo import run_connectors
-from mini_dataspace.config import BASE_URLS, ROOT
+from mini_dataspace.config import BASE_URLS
+from mini_dataspace.transport import tls_context
 
 VERSION_SCHEMA = "protocol-version-schema.json"
 CATALOG_SCHEMA = "catalog-schema.json"
@@ -19,7 +20,7 @@ REQUEST_SCHEMA = "catalog-request-message-schema.json"
 def test_catalog_offers_and_errors_validate_offline(make_token) -> None:
     registry = load_registry()
     with run_connectors():
-        with httpx.Client(verify=str(ROOT / "certs" / "ca.pem"), timeout=5) as client:
+        with httpx.Client(verify=tls_context(), timeout=5) as client:
             for consumer in ("university", "tours"):
                 token = make_token(issuer=consumer)
                 headers = {"Authorization": f"Bearer {token}"}
@@ -101,7 +102,7 @@ def test_jwt_rejections_and_atomic_replay(make_token) -> None:
         make_token(issuer="unknown", key_issuer="tours"),
     ]
     with run_connectors():
-        with httpx.Client(verify=str(ROOT / "certs" / "ca.pem"), timeout=5) as client:
+        with httpx.Client(verify=tls_context(), timeout=5) as client:
             url = f"{BASE_URLS['ngo']}/dsp/catalog/datasets/nest-totals"
             for token in cases:
                 response = client.get(url, headers={"Authorization": f"Bearer {token}"})
@@ -118,7 +119,7 @@ def test_jwt_rejections_and_atomic_replay(make_token) -> None:
             async def race():
                 racing_token = make_token()
                 async with httpx.AsyncClient(
-                    verify=str(ROOT / "certs" / "ca.pem"), timeout=5
+                    verify=tls_context(), timeout=5
                 ) as async_client:
                     responses = await asyncio.gather(
                         *[

@@ -6,7 +6,7 @@ import httpx
 from schema_support import load_registry, validator
 
 from mini_dataspace.catalog import CONTEXT, offer
-from mini_dataspace.config import BASE_URLS, ROOT
+from mini_dataspace.config import BASE_URLS
 from mini_dataspace.transport import HTTPTransport
 
 MESSAGE_SCHEMAS = {
@@ -131,10 +131,6 @@ async def wait_for(database, check, timeout=3) -> None:
                 database.condition.wait(remaining)
 
     await asyncio.to_thread(wait)
-
-
-def ca_file() -> str:
-    return str(ROOT / "certs" / "ca.pem")
 
 
 def message(kind, consumer_pid, provider_pid, **fields) -> dict:

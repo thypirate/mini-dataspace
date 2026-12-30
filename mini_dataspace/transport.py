@@ -1,15 +1,19 @@
+import ssl
+
 import httpx
 
 from .config import ROOT
 
 
-class HTTPTransport:
-    def __init__(self):
-        self.ca_path = str(ROOT / "certs" / "ca.pem")
+def tls_context() -> ssl.SSLContext:
+    """Trust only the local demo certificate authority."""
+    return ssl.create_default_context(cafile=str(ROOT / "certs" / "ca.pem"))
 
+
+class HTTPTransport:
     async def post(self, url: str, body: dict, token: str) -> int:
         async with httpx.AsyncClient(
-            verify=self.ca_path, timeout=2, follow_redirects=False
+            verify=tls_context(), timeout=2, follow_redirects=False
         ) as client:
             response = await client.post(
                 url, json=body, headers={"Authorization": f"Bearer {token}"}
