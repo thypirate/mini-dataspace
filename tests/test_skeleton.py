@@ -1,5 +1,6 @@
 import json
 import shutil
+import sqlite3
 
 import httpx
 import pytest
@@ -7,6 +8,7 @@ import pytest
 from demo import run_connectors
 from mini_dataspace.app import create_app
 from mini_dataspace.config import BASE_URLS, ROOT, Config
+from mini_dataspace.db import Database
 from mini_dataspace.transport import tls_context
 from mini_dataspace.trust import TrustError
 
@@ -40,3 +42,19 @@ def test_tampered_trust_list_prevents_startup(tmp_path) -> None:
     config = Config("ngo", tmp_path / "ngo.sqlite3", root=tmp_path)
     with pytest.raises(TrustError, match="signature"):
         create_app(config)
+
+
+def test_database_saves_or_undoes_changes_and_closes_connections(tmp_path) -> None:
+    database = Database(tmp_path / "test.sqlite3")
+    insert = "INSERT INTO audit (at, event) VALUES ('now', ?)"
+    with database.connect() as saved:
+        saved.execute(insert, ("saved",))
+    with pytest.raises(ValueError):
+        with database.connect() as undone:
+            undone.execute(insert, ("undone",))
+            raise ValueError
+    for connection in (saved, undone):
+        with pytest.raises(sqlite3.ProgrammingError, match="closed"):
+            connection.execute("SELECT 1")
+    assert database.audit_count("saved") == 1
+    assert database.audit_count("undone") == 0
