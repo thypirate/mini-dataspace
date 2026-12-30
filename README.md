@@ -8,8 +8,8 @@ I built it to learn how dataspaces work and to show the core ideas in readable P
 [Dataspace Protocol 2025-1](https://eclipse-dataspace-protocol-base.github.io/DataspaceProtocol/2025-1-err2/).
 It is not certified or compliant.
 
-> **Work in progress.** Discovery, the catalog and contract negotiation work, including how they handle bad or lost
-> messages. Data transfer is not built yet.
+> **Work in progress.** Discovery, the catalog, contract negotiation and data transfer work, including how they handle
+> bad or lost messages. The one-command demo of the full story is the last step.
 
 ## The story
 
@@ -21,7 +21,7 @@ A turtle conservation group has two datasets. The terms decide who gets each one
 | Nest locations | Research only, until 1 January 2030 | Accepted | **Refused** |
 
 Exact nest locations could help people disturb the nests, so they get stricter terms. All three organisations
-are fictional. The offers exist today; the data itself arrives with the transfer step.
+are fictional. The nest totals are real published counts. The nest locations are invented.
 
 ## How it works
 
@@ -38,10 +38,17 @@ sequenceDiagram
         P->>C: Agreement
         C->>P: Agreement verified
         P->>C: Finalized
+        C->>P: I request the data
+        P->>C: Transfer started, with a short-lived data token
+        C->>P: Read, with the token
+        P-->>C: Data, if the terms still hold
     else Terms are not met
         P->>C: Terminated
     end
 ```
+
+The provider checks the contract, the terms and the token again on every read. Once the end date passes, the same
+university is refused.
 
 Every message in the diagram travels over HTTPS with a short-lived signed token that works only once. A connector
 accepts messages only from organisations on a signed member list, and won't start if that list has been changed.
@@ -56,11 +63,11 @@ cd mini-dataspace
 uv sync
 uv run python scripts/generate_local_material.py   # creates local demo keys and certificates
 uv run python demo.py                              # starts the three connectors and checks HTTPS
-uv run pytest                                      # runs the negotiations, including the refusal
+uv run pytest                                      # runs the negotiations and transfers, including the refusals
 ```
 
-The demo only starts the connectors for now. To see the negotiations, read
-[tests/test_negotiation.py](tests/test_negotiation.py).
+The demo only starts the connectors for now. To see the full story, read
+[tests/test_negotiation.py](tests/test_negotiation.py) and [tests/test_transfer.py](tests/test_transfer.py).
 
 ## Dataspace ideas in the code
 
@@ -70,9 +77,9 @@ The demo only starts the connectors for now. To see the negotiations, read
 | Trust | Every member and message is checked | [trust.py](mini_dataspace/trust.py), [security.py](mini_dataspace/security.py) | Built |
 | Discovery | A catalog lists the offers and their terms | [catalog.py](mini_dataspace/catalog.py), [app.py](mini_dataspace/app.py) | Built |
 | Contract | Terms are agreed before any data moves | [negotiation.py](mini_dataspace/negotiation.py) | Built |
-| Usage control | Terms are checked before agreeing, and later on every read | [policy.py](mini_dataspace/policy.py) | Partly built |
-| Direct exchange | Data goes from member to member, with no central platform | | Planned |
-| Accountability | Each side logs what was agreed and refused | [db.py](mini_dataspace/db.py) | Partly built |
+| Usage control | Terms are checked before agreeing, and again on every read | [policy.py](mini_dataspace/policy.py), [transfer.py](mini_dataspace/transfer.py) | Built |
+| Direct exchange | Data goes from member to member, with no central platform | [transfer.py](mini_dataspace/transfer.py) | Built |
+| Accountability | Each side logs what was agreed, refused and read | [db.py](mini_dataspace/db.py) | Built |
 
 ## Limits
 
@@ -90,10 +97,14 @@ A production dataspace would add verified legal identities, managed keys and a t
 
 ## Next
 
-1. Add data transfer, with the terms checked on every read.
-2. Extend the demo to show access ending when the contract does.
+Extend the demo so one command tells the whole story, ending with access stopping when the contract does.
 
 ## Licence
 
 The code is under the [MIT licence](LICENSE). The official protocol schemas in [schemas/](schemas/) keep their own
 [Apache 2.0 licence](schemas/LICENSE).
+
+The MIT licence does not cover the nest totals in [data/nest_totals.json](data/nest_totals.json). They come from the
+Turtle Foundation annual reports, and from TAOLA+ via the Lusa news agency (Expresso das Ilhas, 17 April 2024), through the
+[Cabo Verde biodiversity API](https://nosbiodiv.cv). The sources state no licence, so ask them before you reuse the figures.
+None of these organisations takes part in this project.
