@@ -58,6 +58,10 @@ def test_catalog_offers_and_errors_validate_offline(make_token) -> None:
                     validator(DATASET_SCHEMA, registry).validate(dataset.json())
                     assert "target" not in dataset.json()["hasPolicy"][0]
 
+                malformed = [
+                    b'{"a":' * 2000 + b"1" + b"}" * 2000,
+                    b'{"n":' + b"9" * 5000 + b"}",
+                ]
                 errors = [
                     client.post(
                         f"{BASE_URLS['ngo']}/dsp/catalog/request",
@@ -69,8 +73,18 @@ def test_catalog_offers_and_errors_validate_offline(make_token) -> None:
                         headers={"Authorization": f"Bearer {make_token(issuer=consumer)}"},
                     ),
                     client.post(f"{BASE_URLS['ngo']}/dsp/catalog/request", json=request),
+                    *[
+                        client.post(
+                            f"{BASE_URLS['ngo']}/dsp/catalog/request",
+                            headers={
+                                "Authorization": f"Bearer {make_token(issuer=consumer)}"
+                            },
+                            content=body,
+                        )
+                        for body in malformed
+                    ],
                 ]
-                assert [item.status_code for item in errors] == [400, 404, 401]
+                assert [item.status_code for item in errors] == [400, 404, 401, 400, 400]
                 for error in errors:
                     validator(ERROR_SCHEMA, registry).validate(error.json())
                     assert error.json()["@type"] == "CatalogError"

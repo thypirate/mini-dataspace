@@ -1,11 +1,14 @@
+import re
 from datetime import UTC, datetime
 from typing import Any
 
 from .trust import Participant
 
+UTC_PATTERN = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z")
+
 
 def valid_utc(value: Any) -> datetime | None:
-    if not isinstance(value, str) or not value.endswith("Z"):
+    if not isinstance(value, str) or not UTC_PATTERN.fullmatch(value):
         return None
     try:
         parsed = datetime.fromisoformat(value[:-1] + "+00:00")

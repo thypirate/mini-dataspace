@@ -1,4 +1,3 @@
-import json
 from datetime import UTC, datetime
 
 from fastapi import FastAPI, Request
@@ -7,7 +6,7 @@ from fastapi.responses import JSONResponse
 from .catalog import CONTEXT, catalog, catalog_error, standalone_dataset
 from .config import Config
 from .db import Database
-from .negotiation import register_negotiation_routes
+from .negotiation import parse, register_negotiation_routes
 from .security import AuthenticationError, JWTService, authenticate
 from .transport import HTTPTransport
 from .trust import TrustStore
@@ -45,12 +44,9 @@ def create_app(config: Config) -> FastAPI:
             identity = await authenticate(request)
         except AuthenticationError:
             return error(401, "Authentication failed")
-        try:
-            body = await request.json()
-        except (json.JSONDecodeError, UnicodeDecodeError):
+        body = await parse(request)
+        if body is None:
             return error(400, "Malformed JSON")
-        if not isinstance(body, dict):
-            return error(400, "Expected a JSON object")
         if body.get("@context") != CONTEXT or body.get("@type") != "CatalogRequestMessage":
             return error(400, "Invalid CatalogRequestMessage")
         if "filter" in body:

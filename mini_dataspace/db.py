@@ -72,20 +72,22 @@ class Database:
         offer: dict[str, Any],
         agreement: dict[str, Any] | None = None,
     ) -> None:
-        with self.connect() as connection:
-            connection.execute(
-                """INSERT INTO negotiations
-                (provider_pid, consumer_pid, role, peer, state, offer_json, agreement_json)
-                VALUES (?, ?, ?, ?, 'REQUESTED', ?, ?)""",
-                (
-                    provider_pid,
-                    consumer_pid,
-                    role,
-                    peer,
-                    json.dumps(offer, sort_keys=True),
-                    json.dumps(agreement, sort_keys=True) if agreement else None,
-                ),
-            )
+        with self.condition:
+            with self.connect() as connection:
+                connection.execute(
+                    """INSERT INTO negotiations
+                    (provider_pid, consumer_pid, role, peer, state, offer_json, agreement_json)
+                    VALUES (?, ?, ?, ?, 'REQUESTED', ?, ?)""",
+                    (
+                        provider_pid,
+                        consumer_pid,
+                        role,
+                        peer,
+                        json.dumps(offer, sort_keys=True),
+                        json.dumps(agreement, sort_keys=True) if agreement else None,
+                    ),
+                )
+            self.condition.notify_all()
 
     def latest_negotiation(self) -> dict[str, Any] | None:
         with self.connect() as connection:
@@ -108,7 +110,7 @@ class Database:
         with self.condition:
             while True:
                 process = self.get_negotiation(consumer_pid=consumer_pid)
-                if process is None:
+                if process is None or process["blocked"]:
                     return None
                 if not process["provider_pid"].startswith("urn:uuid:pending-"):
                     return process["provider_pid"]
@@ -182,19 +184,29 @@ class Database:
             self.condition.notify_all()
             return True
 
-    def block_negotiation(self, provider_pid: str, at: str, detail: str) -> None:
+    def block_negotiation(
+        self, provider_pid: str, at: str, detail: str, expected: str | None = None
+    ) -> bool:
         with self.condition:
             with self.connect() as connection:
-                connection.execute(
-                    "UPDATE negotiations SET blocked = 1 WHERE provider_pid = ?", (provider_pid,)
+                query = (
+                    "UPDATE negotiations SET blocked = 1 WHERE provider_pid = ? "
+                    "AND blocked = 0 AND state NOT IN ('FINALIZED', 'TERMINATED')"
                 )
-                connection.execute(
-                    "INSERT INTO audit (at, event, peer, process_id, detail) "
-                    "SELECT ?, 'callback_failed', peer, provider_pid, ? FROM negotiations "
-                    "WHERE provider_pid = ?",
-                    (at, detail, provider_pid),
-                )
+                params: list[Any] = [provider_pid]
+                if expected is not None:
+                    query += " AND state = ?"
+                    params.append(expected)
+                cursor = connection.execute(query, params)
+                if cursor.rowcount == 1:
+                    connection.execute(
+                        "INSERT INTO audit (at, event, peer, process_id, detail) "
+                        "SELECT ?, 'callback_failed', peer, provider_pid, ? FROM negotiations "
+                        "WHERE provider_pid = ?",
+                        (at, detail, provider_pid),
+                    )
             self.condition.notify_all()
+            return cursor.rowcount == 1
 
     def wait_for_terminal(self, provider_pid: str, timeout: float = 5) -> dict[str, Any] | None:
         deadline = time.monotonic() + timeout
