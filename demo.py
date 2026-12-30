@@ -20,6 +20,7 @@ from mini_dataspace.negotiation import negotiate
 from mini_dataspace.policy import valid_utc
 from mini_dataspace.protocol import ConnectorClient
 from mini_dataspace.transfer import complete, read, transfer
+from mini_dataspace.transport import tls_context
 
 
 class ConnectorServer:
@@ -205,7 +206,7 @@ async def run_story(apps) -> None:
     totals_payloads: list[dict] = []
 
     async with httpx.AsyncClient(
-        verify=str(ROOT / "certs" / "ca.pem"), timeout=5, follow_redirects=False
+        verify=tls_context(), timeout=5, follow_redirects=False
     ) as client:
         http = {
             member: TracedClient(member, client, trace)

@@ -12,7 +12,6 @@ from support import (
     ControlledTransport,
     FakeClient,
     ValidatingClient,
-    ca_file,
     message,
     post_as,
     request_offer,
@@ -25,6 +24,7 @@ from mini_dataspace import transfer
 from mini_dataspace.catalog import CONTEXT, CUTOFF
 from mini_dataspace.config import BASE_URLS
 from mini_dataspace.negotiation import negotiate, now_text, pid
+from mini_dataspace.transport import tls_context
 
 
 def audit_rows(database) -> list[dict]:
@@ -116,7 +116,7 @@ async def run_full_transfer(database_dir) -> None:
         ndb = apps["ngo"].state.database
         udb = apps["university"].state.database
         async with httpx.AsyncClient(
-            verify=ca_file(), timeout=5, follow_redirects=False
+            verify=tls_context(), timeout=5, follow_redirects=False
         ) as client:
             http = ValidatingClient(client, registry)
             negotiation_process = await negotiate(
@@ -301,7 +301,7 @@ async def run_transfer_faults(database_dir) -> None:
             "contract-negotiation-error-schema.json", registry
         )
         async with httpx.AsyncClient(
-            verify=ca_file(), timeout=5, follow_redirects=False
+            verify=tls_context(), timeout=5, follow_redirects=False
         ) as client:
             http = ValidatingClient(client, registry)
             request_url = f"{BASE_URLS['ngo']}/dsp/transfers/request"
@@ -862,7 +862,7 @@ async def run_early_and_lost(database_dir, monkeypatch) -> None:
         ndb = apps["ngo"].state.database
         udb = apps["university"].state.database
         async with httpx.AsyncClient(
-            verify=ca_file(), timeout=5, follow_redirects=False
+            verify=tls_context(), timeout=5, follow_redirects=False
         ) as client:
             http = ValidatingClient(client, registry)
             negotiation_process = await negotiate(
@@ -1599,7 +1599,7 @@ async def run_clocks_and_audit(database_dir) -> None:
         ndb = apps["ngo"].state.database
         udb = apps["university"].state.database
         async with httpx.AsyncClient(
-            verify=ca_file(), timeout=5, follow_redirects=False
+            verify=tls_context(), timeout=5, follow_redirects=False
         ) as client:
             http = ValidatingClient(client, registry)
             negotiation_process = await negotiate(
@@ -1731,7 +1731,7 @@ async def run_before_start(database_dir, monkeypatch) -> None:
             app.state.transport = transport
         ndb = apps["ngo"].state.database
         async with httpx.AsyncClient(
-            verify=ca_file(), timeout=5, follow_redirects=False
+            verify=tls_context(), timeout=5, follow_redirects=False
         ) as client:
             http = ValidatingClient(client, registry)
             negotiation_process = await negotiate(
@@ -1826,7 +1826,7 @@ async def run_state_matrix(database_dir, monkeypatch) -> None:
 
     with run_connectors(database_dir=database_dir) as apps:
         async with httpx.AsyncClient(
-            verify=ca_file(), timeout=5, follow_redirects=False
+            verify=tls_context(), timeout=5, follow_redirects=False
         ) as client:
             for sender_role in ("consumer", "provider"):
                 if sender_role == "consumer":
