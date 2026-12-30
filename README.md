@@ -10,7 +10,7 @@ I built it to learn about dataspaces and show their core ideas in readable Pytho
 [Dataspace Protocol 2025-1](https://eclipse-dataspace-protocol-base.github.io/DataspaceProtocol/2025-1-err2/).
 It is not certified or compliant.
 
-It follows up my 2024 master's thesis on Gaia-X and energy dataspaces. I directed the design and reviews; AI
+It follows up my master's thesis on Gaia-X and energy dataspaces. I directed the design and reviews; AI
 coding agents wrote most of the code.
 
 ## The story
