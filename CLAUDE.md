@@ -2,6 +2,8 @@
 
 @AGENTS.md
 
+The project's `handoff.md` is a private note. It is not in the repo.
+
 ## Commands
 
 ```bash

@@ -1,31 +1,31 @@
 # mini-dataspace
 
-A small dataspace you can run on your own computer. Three organisations find each other's data, agree on
-terms by machine, and refuse access when the terms don't fit.
+This small dataspace runs on your computer. One organisation offers data. Two others find it and agree on terms by
+machine. Access is refused when the terms don't fit.
 
-I built it to learn how dataspaces work and to show the core ideas in readable Python. It is inspired by
+I built it to learn about dataspaces and show their core ideas in readable Python. It is inspired by
 [IDSA](https://internationaldataspaces.org/) and based on the
 [Dataspace Protocol 2025-1](https://eclipse-dataspace-protocol-base.github.io/DataspaceProtocol/2025-1-err2/).
 It is not certified or compliant.
 
-> **Work in progress.** Discovery, the catalog, contract negotiation and data transfer work, including how they handle
-> bad or lost messages. The one-command demo of the full story is the last step.
+It follows up my 2024 master's thesis on Gaia-X and energy dataspaces. I directed the design and reviews; AI
+coding agents wrote most of the code.
 
 ## The story
 
-A turtle conservation group has two datasets. The terms decide who gets each one, not a person.
+A turtle conservation group has two datasets. The terms, not a person, decide who gets each dataset.
 
 | Offer | Terms | University | Tour company |
 |---|---|---|---|
 | Nest totals | Any member | Accepted | Accepted |
 | Nest locations | Research only, until 1 January 2030 | Accepted | **Refused** |
 
-Exact nest locations could help people disturb the nests, so they get stricter terms. All three organisations
+Exact nest locations could help people disturb the nests, so access to them has stricter terms. All three organisations
 are fictional. The nest totals are real published counts. The nest locations are invented.
 
 ## How it works
 
-Each organisation runs its own connector: the same program with a different identity, keys and database.
+Each organisation runs the same connector program with its own identity, keys and database.
 
 ```mermaid
 sequenceDiagram
@@ -47,39 +47,58 @@ sequenceDiagram
     end
 ```
 
-The provider checks the contract, the terms and the token again on every read. Once the end date passes, the same
-university is refused.
+The provider checks the contract, terms and token again on every read. After the end date, it refuses the same
+university.
 
-Every message in the diagram travels over HTTPS with a short-lived signed token that works only once. A connector
-accepts messages only from organisations on a signed member list, and won't start if that list has been changed.
+Everything in the diagram travels over HTTPS. Each request, in either direction, carries a short-lived signed token
+that works only once. The data token is separate: it lasts five minutes and can be used again until then. A connector
+accepts messages only from organisations on its signed member list. It won't start if the list has changed.
 
 ## Try it
 
-You need [uv](https://docs.astral.sh/uv/). It installs Python 3.13 if you don't have it. Ports 8001 to 8003 must be free.
+You need [uv](https://docs.astral.sh/uv/). If needed, uv installs Python 3.13. Ports 8001 to 8003 must be free.
 
 ```bash
 git clone https://github.com/thypirate/mini-dataspace.git
 cd mini-dataspace
 uv sync
 uv run python scripts/generate_local_material.py   # creates local demo keys and certificates
-uv run python demo.py                              # starts the three connectors and checks HTTPS
-uv run pytest                                      # runs the negotiations and transfers, including the refusals
+uv run python demo.py                              # shows the full story
+uv run pytest                                      # checks the story, messages and refusals
 ```
 
-The demo only starts the connectors for now. To see the full story, read
-[tests/test_negotiation.py](tests/test_negotiation.py) and [tests/test_transfer.py](tests/test_transfer.py).
+The demo prints one line per message, then shows the results. Here is a shortened run:
+
+```text
+1. Discovery: each consumer reads the provider version and catalog
+university -> ngo  Version document  200
+university -> ngo  CatalogRequestMessage  200
+tours -> ngo  Version document  200
+tours -> ngo  CatalogRequestMessage  200
+...
+5. Move only the provider policy clock one second past the end date
+university -> ngo  Data read  404
+
+Results:
+university nest-totals: negotiation FINALIZED, transfer COMPLETED, read 200
+tours nest-totals: negotiation FINALIZED, transfer COMPLETED, read 200
+tours nest-locations: negotiation TERMINATED, no transfer
+university nest-locations: negotiation FINALIZED, transfer STARTED, read 200, then read 404 after the end date
+ngo log: event=data_read peer=university detail=policy expired
+university log: event=data_read peer=ngo detail=refused
+```
 
 ## Dataspace ideas in the code
 
-| Idea | What it means here | Where | Status |
+| Idea | What it means here | Where | Test |
 |---|---|---|---|
-| Sovereignty | The provider sets the terms | [catalog.py](mini_dataspace/catalog.py) | Built |
-| Trust | Every member and message is checked | [trust.py](mini_dataspace/trust.py), [security.py](mini_dataspace/security.py) | Built |
-| Discovery | A catalog lists the offers and their terms | [catalog.py](mini_dataspace/catalog.py), [app.py](mini_dataspace/app.py) | Built |
-| Contract | Terms are agreed before any data moves | [negotiation.py](mini_dataspace/negotiation.py) | Built |
-| Usage control | Terms are checked before agreeing, and again on every read | [policy.py](mini_dataspace/policy.py), [transfer.py](mini_dataspace/transfer.py) | Built |
-| Direct exchange | Data goes from member to member, with no central platform | [transfer.py](mini_dataspace/transfer.py) | Built |
-| Accountability | Each side logs what was agreed, refused and read | [db.py](mini_dataspace/db.py) | Built |
+| Sovereignty | The provider sets the terms | [catalog.py](mini_dataspace/catalog.py) | `tests/test_negotiation.py::test_three_finalized_pairs_and_only_tours_locations_terminated` |
+| Trust | Every member and message is checked | [trust.py](mini_dataspace/trust.py), [security.py](mini_dataspace/security.py) | `tests/test_discovery_catalog.py::test_jwt_rejections_and_atomic_replay`, `tests/test_skeleton.py::test_tampered_trust_list_prevents_startup` |
+| Discovery | A catalog lists the offers and their terms | [catalog.py](mini_dataspace/catalog.py), [app.py](mini_dataspace/app.py) | `tests/test_discovery_catalog.py::test_catalog_offers_and_errors_validate_offline` |
+| Contract | Members agree on terms before data moves | [negotiation.py](mini_dataspace/negotiation.py) | `tests/test_negotiation.py::test_negotiation_faults_have_no_unauthorized_effect`, `tests/test_transfer.py::test_transfer_faults_ownership_and_audit` |
+| Usage control | Terms are checked before agreement and on every read | [policy.py](mini_dataspace/policy.py), [transfer.py](mini_dataspace/transfer.py) | `tests/test_transfer.py::test_transfer_policy_and_token_clocks`, `tests/test_negotiation.py::test_three_finalized_pairs_and_only_tours_locations_terminated` |
+| Direct exchange | Members exchange data directly, with no central platform | [transfer.py](mini_dataspace/transfer.py) | `tests/test_transfer.py::test_full_transfer_read_complete_and_terminate` |
+| Accountability | Each side logs agreements, refusals and reads | [db.py](mini_dataspace/db.py) | `tests/test_demo.py::test_demo_shows_the_story_and_hides_tokens` |
 
 ## Limits
 
@@ -90,14 +109,19 @@ The demo only starts the connectors for now. To see the full story, read
 - **A repeated transfer request is refused.** A second request with the same consumer process ID from the same member gets 400, not a second grant.
 - **A lost last confirmation stops the transfer.** If the provider does not get the final negotiation confirmation, it refuses the transfer request.
 - **Both sides can end a transfer at the same moment.** They can record different end states, but reading stops.
+- **The tests repair two official schemas.** The transfer termination and transfer error schemas each contain a broken
+  reference. The tests fix it in memory. The files in `schemas/` are unchanged.
 - **It is a local demo.** Don't use its keys, certificates or member list for anything real.
 
-A production dataspace would add verified legal identities, managed keys and a tested connector such as
-[Eclipse Dataspace Components](https://github.com/eclipse-edc/Connector).
+A production dataspace would add:
 
-## Next
-
-Extend the demo so one command tells the whole story, ending with access stopping when the contract does.
+| | This demo | A production dataspace |
+|---|---|---|
+| Identity | Local signed member list | Verified legal identities |
+| Keys | Local Ed25519 keys in ignored files | Managed keys with rotation |
+| Protocol coverage | Part of Dataspace Protocol 2025-1: discovery, catalog, negotiation, pull transfer | A tested connector such as [Eclipse Dataspace Components](https://github.com/eclipse-edc/Connector) |
+| Policies | One "use" permission, purpose and end date, checked on every read | More policy types and enforcement |
+| Operation | One process on one computer | Long-running services, monitoring and support |
 
 ## Licence
 
@@ -106,5 +130,5 @@ The code is under the [MIT licence](LICENSE). The official protocol schemas in [
 
 The MIT licence does not cover the nest totals in [data/nest_totals.json](data/nest_totals.json). They come from the
 Turtle Foundation annual reports, and from TAOLA+ via the Lusa news agency (Expresso das Ilhas, 17 April 2024), through the
-[Cabo Verde biodiversity API](https://nosbiodiv.cv). The sources state no licence, so ask them before you reuse the figures.
+[Cabo Verde biodiversity API](https://nosbiodiv.cv). The sources list no licence. Ask them before reusing the figures.
 None of these organisations takes part in this project.
