@@ -539,6 +539,12 @@ async def run_transfer_faults(database_dir) -> None:
             validator("transfer-process-schema.json", registry).validate(
                 response.json()
             )
+            unknown_pid = response.json()["providerPid"]
+            await wait_for(
+                ndb,
+                lambda: ndb.get_transfer(provider_pid=unknown_pid)["blocked"]
+                == 1,
+            )
 
             process = await transfer.transfer(
                 apps["university"], university_agreement, http
@@ -982,6 +988,51 @@ async def run_early_and_lost(database_dir, monkeypatch) -> None:
             assert last_data_read(udb)["detail"] == "not sent"
             transport.drop_reply_types.clear()
 
+            for message_type, send, label in (
+                ("TransferCompletionMessage", transfer.complete, "completion"),
+                ("TransferTerminationMessage", transfer.terminate, "termination"),
+            ):
+                missing = await transfer.transfer(
+                    apps["university"], agreement_id, http
+                )
+                missing_pid = missing["provider_pid"]
+                assert missing["state"] == "STARTED", label
+                await wait_for(
+                    ndb,
+                    lambda target=missing_pid: ndb.get_transfer(
+                        provider_pid=target
+                    )["state"]
+                    == "STARTED",
+                )
+                before_failed = udb.audit_count("callback_failed")
+                transport.fail_types = {message_type}
+                try:
+                    assert await send(
+                        apps["university"], missing_pid
+                    ) is False, label
+                finally:
+                    transport.fail_types.clear()
+                await wait_for(
+                    udb,
+                    lambda target=missing_pid: udb.get_transfer(
+                        provider_pid=target
+                    )["blocked"]
+                    == 1,
+                )
+                provider_row = ndb.get_transfer(provider_pid=missing_pid)
+                assert provider_row["state"] == "STARTED", label
+                assert provider_row["blocked"] == 0, label
+                assert udb.get_transfer(provider_pid=missing_pid)["blocked"] == 1
+                assert udb.audit_count("callback_failed") == before_failed + 1
+                before_p_reads = ndb.audit_count("data_read")
+                before_c_reads = udb.audit_count("data_read")
+                assert await transfer.read(
+                    apps["university"], missing_pid, http
+                ) is None, label
+                assert ndb.audit_count("data_read") == before_p_reads
+                assert udb.audit_count("data_read") == before_c_reads + 1
+                assert last_data_read(udb)["detail"] == "not sent"
+
             for drop_ack in (False, True):
                 provider, consumer = pid(), pid()
                 ndb.create_transfer(
@@ -1003,12 +1054,14 @@ async def run_early_and_lost(database_dir, monkeypatch) -> None:
                 gate = transport.gate("TransferTerminationMessage")
                 if drop_ack:
                     transport.drop_reply_types = {"TransferTerminationMessage"}
+                started = signal_when_waiting(ndb, "wait_for_state")
                 task = asyncio.create_task(
                     transfer.send_termination(
                         apps["ngo"], provider, role="provider"
                     )
                 )
-                ndb.transition(
+                assert await asyncio.to_thread(started.wait, 1)
+                assert ndb.transition(
                     provider, "REQUESTED", "STARTED",
                     now_text(apps["ngo"]), "test_setup", kind="transfer",
                 )
@@ -1024,6 +1077,57 @@ async def run_early_and_lost(database_dir, monkeypatch) -> None:
                 assert last_data_read(ndb)["detail"] == (
                     "transfer blocked" if drop_ack else "transfer terminated"
                 )
+
+            original_timeout = transfer.STATE_TIMEOUT
+            transfer.STATE_TIMEOUT = 0.2
+            try:
+                provider, consumer = pid(), pid()
+                ndb.create_transfer(
+                    provider, consumer, "provider", "university", agreement_id,
+                )
+                udb.create_transfer(
+                    provider, consumer, "consumer", "ngo", agreement_id,
+                )
+                udb.transition(
+                    provider, "REQUESTED", "STARTED",
+                    now_text(apps["university"]), "test_setup", kind="transfer",
+                )
+                switch_token = secrets.token_urlsafe(24)
+                ndb.set_transfer_token(
+                    provider, transfer.token_digest(switch_token),
+                    apps["ngo"].state.token_clock().timestamp() + 300,
+                )
+                apps["university"].state.data_tokens[provider] = switch_token
+                gate = transport.gate("TransferTerminationMessage")
+                seen = transport.on_seen("TransferTerminationMessage")
+                task = asyncio.create_task(
+                    transfer.send_termination(
+                        apps["ngo"], provider, role="provider"
+                    )
+                )
+                await asyncio.wait_for(seen.wait(), timeout=3)
+                assert ndb.transition(
+                    provider, "REQUESTED", "STARTED",
+                    now_text(apps["ngo"]), "test_setup", kind="transfer",
+                )
+                gate.set()
+                assert await asyncio.wait_for(task, timeout=3) is False
+                transport.gates.clear()
+                provider_row = ndb.get_transfer(provider_pid=provider)
+                assert provider_row["state"] == "STARTED"
+                assert provider_row["blocked"] == 1
+                assert (
+                    udb.get_transfer(provider_pid=provider)["state"]
+                    == "TERMINATED"
+                )
+                response = await direct_read(
+                    client, apps, provider, switch_token
+                )
+                assert response.status_code == 404
+                assert not response.content
+                assert last_data_read(ndb)["detail"] == "transfer blocked"
+            finally:
+                transfer.STATE_TIMEOUT = original_timeout
 
             original_timeout = transfer.STATE_TIMEOUT
             transfer.STATE_TIMEOUT = 0.2
@@ -1786,9 +1890,6 @@ async def run_state_matrix(database_dir, monkeypatch) -> None:
                         assert database.audit_count() == audit_before
                         error_schema.validate(response.json())
 
-                provider_pid, consumer_pid, path_pid = create_row(
-                    "STARTED", database, receiver_role, sender, app
-                )
                 provider_pid, consumer_pid, path_pid = create_row(
                     "STARTED", database, receiver_role, sender, app
                 )

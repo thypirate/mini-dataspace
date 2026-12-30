@@ -42,6 +42,7 @@ class ControlledTransport:
         self.fail_types: set[str] = set()
         self.drop_reply_types: set[str] = set()
         self.seen_types: list[str] = []
+        self.seen_events: dict[str, list[asyncio.Event]] = {}
         registry = registry or load_registry()
         self.validators = {
             message_type: validator(schema, registry)
@@ -53,10 +54,18 @@ class ControlledTransport:
         self.gates[message_type] = event
         return event
 
+    def on_seen(self, message_type: str) -> asyncio.Event:
+        event = asyncio.Event()
+        self.seen_events.setdefault(message_type, []).append(event)
+        return event
+
     async def post(self, url: str, body: dict, token: str) -> int:
         message_type = body["@type"]
         self.validators[message_type].validate(body)
         self.seen_types.append(message_type)
+        events = self.seen_events.get(message_type)
+        if events:
+            events.pop(0).set()
         if message_type in self.fail_types:
             return 500
         gate = self.gates.get(message_type)
