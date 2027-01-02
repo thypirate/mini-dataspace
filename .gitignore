@@ -9,3 +9,4 @@ keys/
 certs/
 trust/participants.signed.json
 handoff.md
+/handoff-archive/

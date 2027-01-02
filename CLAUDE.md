@@ -13,8 +13,7 @@ uv run ruff check .
 uv run python demo.py
 ```
 
-The implementation plan is the mini-dataspace section of
-`../cv-biodiv-open-data-api/handoff.md`. Build only its approved steps. This is a
+The approved steps are in the private `handoff.md`. Build only those. This is a
 local concept inspired by IDSA and based on Dataspace Protocol 2025-1; it is not
 certified or compliant.
 
